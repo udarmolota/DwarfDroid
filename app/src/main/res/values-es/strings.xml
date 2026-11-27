@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (neutral Latin American). Most active testers write in Spanish, and the audience is
+     largely LatAm, so avoid Spain-only vocabulary: "PC" not "ordenador", "teléfono" not "móvil".
+     RimWorld's own Spanish calls pawns "colonos" — keep that so the wording matches the game. -->
+<resources>
+    <string name="launch">Iniciar</string>
+    <string name="stop">Detener</string>
+    <string name="install_instance">Instalar instancia (ZIP)…</string>
+    <string name="no_instances">No hay instancias instaladas</string>
+    <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
+    <string name="launcher_empty_title">Cómo empezar</string>
+    <string name="launcher_empty_guide">DwarfDroid ejecuta la versión de Linux de Prison Architect: el juego no está incluido. Se vende en tiendas como GOG. Si tu copia está allí, inicia sesión para descargarla aquí mismo; en los demás casos, copia el instalador o el archivo de Linux al dispositivo y eliégelo en «Añadir instancia del juego». La guía de inicio rápido explica ambas opciones.</string>
+    <string name="launcher_empty_gog">Descargar desde GOG</string>
+    <string name="launcher_empty_quick_start">Guía de inicio rápido</string>
+    <string name="choose_instance_prompt">— Elige una instancia —</string>
+    <string name="choose_instance_first">Elige la instancia donde instalar</string>
+    <string name="incomplete_game_title">Archivos del juego incompletos</string>
+    <string name="incomplete_game_msg">Esta instancia no puede iniciar: faltan estos archivos del juego o están incompletos:\n\n%1$s\n\nNormalmente significa que una descarga no terminó. Descarga el juego otra vez usando el MISMO nombre de instancia y continuará donde se detuvo.</string>
+    <string name="delete_instance">Eliminar instancia</string>
+    <string name="more_options">Más opciones</string>
+    <string name="delete_instance_confirm">¿Eliminar la instancia \"%1$s\" y todos sus archivos? Esto no se puede deshacer.</string>
+    <string name="log">Registro</string>
+    <string name="renderer">Renderizador</string>
+    <string name="renderer_info">DwarfDroid renderiza Prison Architect mediante Zink ZFA.</string>
+    <string name="vulkan_driver">Controlador Vulkan</string>
+    <string name="vulkan_driver_hint">Elige el controlador que corresponda a tu GPU: los dispositivos que no son Snapdragon deben usar el controlador del sistema. Si no funciona, prueba otro.</string>
+    <string name="driver_recommend">Controlador recomendado (detectar GPU)</string>
+    <string name="upload_custom_driver">Subir tu propio controlador</string>
+    <string name="drag_pan_label">Mover el mapa arrastrando con el dedo</string>
+    <string name="reverse_landscape_label">Girar la imagen (180°)</string>
+    <string name="nav_cloud_saves">Partidas en Steam Cloud</string>
+    <string name="cloud_saves_title">Partidas en Steam Cloud</string>
+    <string name="cloud_saves_hint">Si también juegas RimWorld en la PC con Steam, tus partidas se sincronizan con Steam Cloud, y aquí puedes traerlas al teléfono.\n\nEl inicio de sesión se confirma desde la app Steam Mobile: debes haber entrado allí al menos una vez y tener activado Steam Guard. Al tocar el botón, Steam envía una solicitud de aprobación a esa app. La contraseña va directo a Steam y nunca se guarda aquí.</string>
+    <string name="cloud_saves_user">Usuario de Steam</string>
+    <string name="cloud_saves_pass">Contraseña de Steam</string>
+    <string name="cloud_saves_instance">Copiar las partidas en</string>
+    <string name="cloud_saves_pull">Traer partidas desde Steam Cloud</string>
+    <string name="cloud_saves_push">Enviar partidas a Steam Cloud</string>
+    <string name="cloud_saves_pull_note">Primero se descarga todo lo que hay en tu nube y luego se copia en esta instancia. Si ya existe aquí una partida con el mismo nombre, podrás elegir cuál conservar.</string>
+    <string name="cloud_saves_push_note">Las partidas que la nube todavía no tiene se envían de inmediato. Todo lo que reemplazaría una partida que ya está allí se muestra antes, para que decidas. Cierra el juego antes de enviar.</string>
+    <string name="cloud_saves_log_connecting">Conectando con Steam…</string>
+    <string name="cloud_saves_log_placed">Copiada: %1$s</string>
+    <string name="cloud_saves_log_kept">Se conservó la copia de este teléfono: %1$s</string>
+    <string name="cloud_saves_place_done">Listo: %1$d copiadas, %2$d sin cambios.</string>
+    <string name="cloud_saves_clash_title">%1$s ya existe aquí</string>
+    <string name="cloud_saves_clash_msg">En este teléfono: %1$s
+En la nube: %2$s
+
+%3$s</string>
+    <string name="cloud_saves_clash_cloud_newer">La copia de la nube es más reciente.</string>
+    <string name="cloud_saves_clash_local_newer">La copia de este teléfono es más reciente.</string>
+    <string name="cloud_saves_clash_replace">Usar la de la nube</string>
+    <string name="cloud_saves_clash_keep">Conservar la mía</string>
+    <string name="cloud_saves_clash_both">Conservar ambas</string>
+    <string name="cloud_saves_clash_in_cloud">en la nube: %1$s</string>
+    <string name="cloud_saves_clash_on_phone">en este teléfono: %1$s</string>
+    <string name="cloud_saves_from_cloud_suffix">(de la nube)</string>
+    <string name="cloud_saves_push_replace">Reemplazarlas</string>
+    <string name="cloud_saves_push_only_new">Enviar solo las nuevas</string>
+    <string name="cloud_saves_dir_pull">Desde la nube</string>
+    <string name="cloud_saves_dir_push">A la nube</string>
+    <string name="cloud_saves_keepalive">Sincronizando partidas con Steam: puedes cambiar a Steam Mobile para aprobar</string>
+    <string name="cloud_saves_push_confirm_title">¿Enviar las partidas a la nube?</string>
+    <string name="cloud_saves_push_confirm_replace">Estas ya existen en la nube y serán REEMPLAZADAS por la copia del teléfono; tu PC cargará esta versión:\n\n• %1$s\n\nAsegúrate de que el juego esté cerrado en ambos dispositivos.</string>
+    <string name="cloud_saves_no_instances">Todavía no hay instancias</string>
+    <string name="cloud_saves_need_login">Escribe tu usuario y contraseña de Steam</string>
+    <string name="cloud_saves_code_title">Escribe el código de Steam Guard</string>
+    <string name="cloud_saves_code_wrong">Código incorrecto: inténtalo de nuevo</string>
+    <string name="cloud_saves_code">Código de Steam Guard</string>
+    <string name="cloud_saves_code_email">Código enviado por correo a %1$s</string>
+    <string name="reverse_landscape_hint">Voltea el juego al modo horizontal opuesto; sigue fijo, sin rotación libre. Actívalo si tu control o soporte sostiene el teléfono al revés.</string>
+    <string name="compat_mode_label">Modo de compatibilidad</string>
+    <string name="compat_mode_hint">Actívalo si el juego no inicia (pantalla negra o se queda en la carga). Es un poco más lento, pero ayuda a que arranque en algunos dispositivos.</string>
+    <string name="compat_mode_dialog_title">Modo de compatibilidad: léelo antes</string>
+    <string name="compat_mode_dialog_msg">Este es un modo alternativo para dispositivos que no superan la carga normal. Es más lento; déjalo desactivado si Prison Architect ya inicia correctamente.</string>
+    <string name="haptic_label">Vibrar al pulsar un botón</string>
+    <string name="audio_label">Sonido del juego</string>
+    <string name="hud_label">Información en el juego</string>
+    <string name="hud_hint">El panel de información muestra una barra arriba: uso de GPU y CPU, memoria, consumo, temperatura y un gráfico de FPS. Sirve para ver qué ralentiza el juego.</string>
+    <string name="hud_off">Desactivado</string>
+    <string name="hud_fps">Solo FPS (arriba a la izquierda)</string>
+    <string name="hud_full">Panel de información</string>
+    <string name="fps_cap_label">Límite de FPS</string>
+    <string name="fps_cap_hint">Limita los FPS para suavizar los saltos y liberar CPU para el juego, lo que puede subir la velocidad del juego (TPS) en dispositivos más débiles. Prueba 60 o 30 si el contador salta mucho.</string>
+    <string name="texq_label">Compresión de texturas</string>
+    <string name="texq_hint">Reduce las texturas para ahorrar memoria y ganar FPS; hace falta para cargar varios DLC en teléfonos más débiles. Afecta sobre todo a la vegetación y los recursos; los colonos y los animales nunca se tocan. Baja es un buen equilibrio; Muy baja es algo más rápida, pero las plantas se ven borrosas.</string>
+    <string name="texq_no">No</string>
+    <string name="texq_low">Baja</string>
+    <string name="texq_ultra">Muy baja</string>
+    <string name="fps_cap_30">30 FPS</string>
+    <string name="fps_cap_60">60 FPS</string>
+    <string name="fps_cap_off">Sin límite</string>
+    <string name="render_res_label">Resolución de renderizado</string>
+    <string name="render_res_relative">Pantalla completa</string>
+    <string name="render_res_fixed_169">Bordes negros 1280×720 — la más rápida</string>
+    <string name="render_res_fullscreen">pantalla completa</string>
+    <string name="render_res_black_margins">bordes negros</string>
+    <string name="render_res_hint">Menor = más FPS en GPU débiles y una interfaz más grande. Nativa = más nítida.</string>
+    <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
+    <string name="driver_auto_set_title">Controlador recomendado aplicado</string>
+    <string name="driver_auto_set">GPU detectada: %1$s.\n\nSe aplicó el controlador Vulkan recomendado para esta instancia: %2$s.\n\nSi ves una pantalla negra o artefactos, cámbialo en los ajustes de la instancia (el icono de engranaje en su tarjeta).</string>
+    <string name="nav_download_mods">Mods del Workshop</string>
+    <string name="nav_import_mods">Importar mods (ZIP)</string>
+    <string name="nav_updates">Nuevas versiones (GitHub)</string>
+    <string name="nav_bug_report">Reportar un error</string>
+    <!-- Drawer footer icon labels (accessibility) -->
+    <string name="link_reddit">DwarfDroid en Reddit</string>
+    <string name="link_support">Apoyar al desarrollador</string>
+    <string name="link_soon">Próximamente</string>
+    <string name="bug_report_subject">DWARFDROID REPORT %1$s</string>
+    <string name="bug_report_body">Hola, tengo un nuevo reporte de error.\n\nDescripción: \n\n\n---\n%1$s</string>
+    <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
+    <string name="donate_title">Apoyar el desarrollo</string>
+    <string name="donate_message">¿Te gusta DwarfDroid y quieres apoyarlo?\n\nCreado y mantenido por: ko-fi.com/udarmolota\n\nCada aporte ayuda a que el trabajo siga adelante. ¡Gracias! ❤</string>
+    <string name="on_screen_controls">Controles en pantalla</string>
+    <string name="edit_controls">Editar controles en pantalla…</string>
+    <string name="editor_bg_set">Fondo</string>
+    <string name="editor_bg_clear">Sin fondo</string>
+    <string name="editor_add">Añadir</string>
+    <string name="editor_reset">Restablecer</string>
+    <string name="editor_done">Listo</string>
+    <string name="editor_delete">Eliminar elemento</string>
+    <string name="editor_hint">Toca para seleccionar • arrastra para mover</string>
+    <string name="editor_reset_confirm">¿Restablecer todos los controles en pantalla al diseño predeterminado?</string>
+    <string name="nav_launcher">Lanzador</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="app_settings_theme">Tema</string>
+    <string name="app_settings_note">Los ajustes del juego (renderizador, controlador, depuración, escala de renderizado, controles) son de cada instancia: ábrelos desde el icono de engranaje de su tarjeta.</string>
+    <string name="theme_system">Seguir el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="custom_driver_title">Controlador Vulkan personalizado</string>
+    <string name="custom_driver_note">Importa un controlador Vulkan/Turnip (un archivo .so o un .zip de AdrenoTools). Luego, en el engranaje de una tarjeta → Controlador Vulkan, elige \"Custom driver (imported)\". El controlador lo comparten todas las instancias de este dispositivo.</string>
+    <string name="custom_driver_import">Importar controlador (.so / .zip)</string>
+    <string name="custom_driver_remove">Quitar</string>
+    <string name="custom_driver_status_none">No hay ningún controlador personalizado importado.</string>
+    <string name="custom_driver_status_installed">Importado ✓ (%1$s)</string>
+    <string name="custom_driver_importing">Importando controlador…</string>
+    <string name="custom_driver_imported">Controlador personalizado importado (%1$s)</string>
+    <string name="custom_driver_import_failed">Error al importar: %1$s</string>
+    <string name="custom_driver_removed">Controlador personalizado eliminado</string>
+    <string name="nav_new_instance">Añadir instancia del juego</string>
+    <string name="nav_download_game">Descargas de Steam</string>
+    <string name="nav_install_content">Instalar mod / DLC (ZIP)</string>
+    <string name="nav_custom_driver">Controlador Vulkan personalizado</string>
+    <string name="install_content_note">Elige un .zip (mod o DLC de GOG), selecciona la instancia y el tipo, y pulsa Instalar.</string>
+    <string name="install_content_instance">Instalar en la instancia</string>
+    <string name="install_content_type">Tipo</string>
+    <string name="install_content_mod">MODS</string>
+    <string name="install_content_dlc">DLC</string>
+    <string name="install_content_pick">Elegir archivo ZIP…</string>
+    <string name="install_content_no_file">Ningún archivo seleccionado</string>
+    <string name="install_content_go">Instalar</string>
+
+    <!-- Download screen -->
+    <string name="download_game_title">Descargar RimWorld desde Steam</string>
+    <string name="download_version_note">Descarga la versión de Linux directamente en una instancia nueva: sin Termux y sin PC.</string>
+    <string name="download_instance_hint">Nombre de la instancia (p. ej. RimWorld 1.5)</string>
+    <string name="download_version_label">Versión del juego</string>
+    <string name="download_version_15">RimWorld 1.5</string>
+    <string name="download_version_16">RimWorld 1.6</string>
+    <string name="download_user_hint">Usuario de Steam</string>
+    <string name="download_pass_hint">Contraseña de Steam</string>
+    <string name="download_login_note">Tus datos se envían a Steam (igual que hace DepotDownloader) y NO se guardan. Aprueba el inicio de sesión en tu app Steam Mobile, o escribe el código de Steam Guard cuando se te pida.</string>
+    <string name="download_manifest_hint">Avanzado: ID de manifiesto — vacío = 1.5 recomendada</string>
+    <string name="download_start">Descargar</string>
+    <string name="download_tab_game">Juego</string>
+    <string name="download_tab_dlc">DLC</string>
+    <string name="download_tab_mods">Mods</string>
+    <string name="download_dlc_note">Elige los DLC que tenga tu cuenta. Cada uno se descarga como un .zip portable en /Download/DwarfDroid; impórtalo en cualquier instancia desde el menú. (Los DLC que no tengas se omiten.)</string>
+    <string name="download_dlc_start">Descargar los DLC seleccionados</string>
+    <string name="download_install_content">Instalar un mod descargado en una instancia…</string>
+    <string name="download_mods_note">Descarga mods de Prison Architect por ID del Workshop. No hace falta una cuenta ni iniciar sesión en Steam. Puedes poner varios ID separados por espacios. Cada uno se guarda como .zip en /Download/DwarfDroid.</string>
+    <string name="download_mods_hint">ID del Workshop — separados por espacios</string>
+    <string name="download_mods_hint_single">ID del Workshop</string>
+    <string name="download_mods_start">Descargar mods</string>
+    <string name="download_mods_login_head">Descarga directa (sin iniciar sesión)</string>
+    <string name="download_mods_browser_head">Descargar con el navegador (ggntw.com)</string>
+    <string name="download_mods_browser_note">Abre un descargador externo: baja el .zip allí y luego instálalo en una instancia. (Servicio de terceros; úsalo bajo tu criterio.)</string>
+    <string name="download_mods_browser_start">Obtener enlace de descarga (navegador)</string>
+    <string name="download_cancel">Cancelar la descarga</string>
+    <string name="download_cancel_confirm">¿Cancelar la descarga en curso?</string>
+    <string name="gl4es_label">GL4ES (compatible, GPU antiguas)</string>
+    <string name="zink_zfa_label">Zink ZFA (Vulkan, recomendado)</string>
+    <string name="zink_osmesa_label">Zink OSMesa (Vulkan, alternativa)</string>
+    <string name="softpipe_label">Software (lento, cualquier GPU — para Mali/PowerVR)</string>
+    <string name="mobileglues_label">MobileGlues (GL sobre GLES — experimental, sin Vulkan)</string>
+    <string name="debug_mode">Modo de depuración (registro detallado)</string>
+    <string name="strict_barriers">Modo intérprete (prueba — MUY lento, diagnóstico de partidas dañadas)</string>
+    <string name="env_vars_title">Avanzado: variables de inicio adicionales</string>
+    <string name="env_vars_hint">Pares CLAVE=VALOR (separados por espacios), aplicados al iniciar y con prioridad sobre los valores por defecto. Para pruebas de diagnóstico: déjalo vacío si no sabes lo que haces. </string>
+    <string name="env_vars_hint_example">p. ej. BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+
+    <!-- Settings cards -->
+    <string name="card_video">Vídeo</string>
+    <string name="card_fps">Fluidez</string>
+    <string name="card_controls">Controles</string>
+    <string name="card_sound">Sonido</string>
+    <string name="card_advanced">Avanzado</string>
+    <string name="sound_generate">Instalar el sonido del juego</string>
+    <string name="sound_generate_note">El sonido del juego se instala como un mod aparte por problemas del decodificador. El interruptor de abajo activa o desactiva ese mod. Con el sonido activado, el juego tarda un poco más en cargar.</string>
+    <string name="sound_installing_title">Instalando el sonido</string>
+    <string name="sound_generate_toast">Puede tardar hasta 2 minutos. Puedes seguir usando la app.</string>
+    <string name="sound_done">¡Paquete de sonido listo! Activa \"Sonido del juego\" en Ajustes para usarlo.</string>
+    <string name="sound_failed">Falló la generación del paquete de sonido. Revisa Download/_fmod_spike_result.txt.</string>
+    <string name="env_section_header">Variables de entorno</string>
+    <string name="smoketest_label">Probar el renderizador por software (OSMesa)</string>
+    <string name="steam_spike_label">Prueba de inicio de sesión en Steam (QR)</string>
+    <string name="steam_dl_label">Prueba de descarga de Steam (RimWorld)</string>
+    <string name="pick_zip">Elegir archivo ZIP…</string>
+    <string name="install">Instalar</string>
+    <string name="installing">Instalando…</string>
+    <string name="instance_name_hint">Nombre de la instancia</string>
+    <string name="selected_zip_hint">Ningún archivo seleccionado</string>
+    <string name="error_name_required">El nombre es obligatorio</string>
+    <string name="error_name_too_long">El nombre es demasiado largo (máximo %1$d caracteres)</string>
+    <string name="error_name_exists">Ya existe una instancia con ese nombre</string>
+    <string name="nav_manage_storage">Administrar almacenamiento</string>
+    <string name="clear">Borrar</string>
+
+    <!-- Gamepad button remapper -->
+    <string name="gamepad_mapper_settings_btn">Asignación del control</string>
+    <string name="gamepad_mapper_title">Asignación del control</string>
+    <string name="gamepad_mapper_instructions">Corrige un control con los botones cambiados. Pulsa Empezar y luego presiona el botón físico que quieras para cada acción.</string>
+    <string name="gamepad_mapper_start">Empezar</string>
+    <string name="gamepad_mapper_reset">Restablecer valores por defecto</string>
+    <string name="gamepad_mapper_reset_done">Asignación restablecida</string>
+    <string name="gamepad_mapper_step">Presiona el botón para:\n%1$s</string>
+    <string name="gamepad_mapper_done">Asignación guardada</string>
+    <string name="gamepad_mapper_dup">Ya está asignado: presiona otro botón</string>
+    <string-array name="gamepad_mapper_labels">
+        <item>A — Clic izquierdo</item>
+        <item>B — Escape</item>
+        <item>X — Clic derecho</item>
+        <item>Y — R (rotar)</item>
+        <item>LB — Alejar</item>
+        <item>RB — Acercar</item>
+        <item>Select — Mostrar/ocultar teclado</item>
+        <item>Start — Pausa (Space)</item>
+        <item>L3 — Shift</item>
+        <item>R3 — Mostrar/ocultar controles</item>
+    </string-array>
+    <string name="uiscale_label">Escala de la interfaz</string>
+    <string name="uiscale_hint">Amplía la interfaz y las fuentes propias de Prison Architect: el juego no ofrece ese ajuste. Funciona junto con la resolución de renderizado: si sube ambas en la misma proporción, la interfaz conserva su tamaño pero se ve más nítida.</string>
+    <string name="ng_gl4es_label">NG-GL4ES (GL sobre GLES — para Mali y otras GPU que no sean Adreno)</string>
+    <!-- GOG download -->
+    <string name="nav_gog_login">Iniciar sesión en GOG</string>
+    <string name="gog_login_note">Inicia sesión con tu correo y contraseña de GOG. El acceso mediante una cuenta vinculada no se completa dentro de una app — si sueles entrar así, establece antes una contraseña: gog.com → Iniciar sesión → Restablecer contraseña.</string>
+    <string name="gog_disclaimer_title">Aviso</string>
+    <string name="gog_disclaimer_text">DwarfDroid nunca ve tu contraseña: la escribes en la página del propio GOG. El token de acceso solo se guarda en memoria y desaparece al cerrar la app; las cookies de sesión quedan en el almacenamiento privado de esta app para no preguntarte cada vez, y cerrar sesión borra ambas cosas.</string>
+    <string name="gog_login_finishing">Completando el inicio de sesión…</string>
+    <string name="gog_login_ok">Sesión iniciada en GOG</string>
+    <string name="gog_login_failed">Fallo al iniciar sesión: %1$s</string>
+    <string name="gog_user_id">ID de usuario: %1$s</string>
+    <string name="gog_check_library">Consultar biblioteca</string>
+    <string name="gog_sign_out">Cerrar sesión</string>
+    <string name="gog_checking">Leyendo la biblioteca…</string>
+    <string name="gog_probe_owned">%1$d productos en la cuenta</string>
+    <string name="gog_probe_failed">Fallo al consultar la biblioteca: %1$s</string>
+    <string name="gog_download">Descargar</string>
+    <string name="gog_needs_all_files">Las descargas van a la carpeta pública Download/DwarfDroid, que necesita acceso a todos los archivos. Concédelo e inténtalo de nuevo.</string>
+    <string name="gog_saved_to">Guardado en Download/DwarfDroid/%1$s\n\nYa puedes crear una instancia a partir de él — el archivo se queda ahí, así que podrás reinstalar más tarde sin volver a descargarlo.</string>
+    <string name="gog_create_instance">Crear una instancia</string>
+    <string name="gog_scanning">Consultando tu biblioteca — %1$d de %2$d</string>
+    <string name="gog_no_game">No hay Prison Architect en esta cuenta — se muestran todos los juegos con instalador para Linux.</string>
+    <string name="gog_nothing_linux">Ningún juego de esta cuenta tiene instalador para Linux.</string>
+    <string name="gog_item_installer">%1$s · %2$s</string>
+    <string name="gog_keepalive">Descargando de GOG — puedes cambiar a otras apps</string>
+    <string name="gog_download_interrupted">La descarga se interrumpió. Pulsa “%1$s” de nuevo para continuar.</string>
+    <string name="gog_download_failed">Fallo en la descarga: %1$s</string>
+    <string name="gog_queued">En cola</string>
+    <string name="gog_downloading">Descargando…</string>
+    <string name="gog_percent">%1$d%%</string>
+    <string name="gog_install_dlc">Instalar</string>
+    <string name="gog_item_dlc">DLC · %1$s</string>
+    <string name="new_instance_with_dlc">%1$s + %2$d DLC</string>
+    <string name="gog_item_game">JUEGO · %1$s</string>
+    <string name="nav_wiki">Wiki</string>
+
+    <!-- Import / export screen (TransferFragment) -->
+    <string name="transfer_title">Importar / exportar</string>
+    <string name="transfer_instance">Instancia</string>
+    <string name="transfer_import">Importar</string>
+    <string name="transfer_export">Exportar</string>
+    <string name="transfer_saves">Partidas</string>
+    <string name="transfer_saves_hint">Tus prisiones en un zip: expórtalas como copia o para llevarlas a otro dispositivo. Importar acepta un zip exportado desde DwarfDroid o un zip de archivos .prison del PC. Las partidas con el mismo nombre en esta instancia se reemplazan.</string>
+    <string name="saves_transfer_import_confirm">¿Importar %1$s en las partidas de %2$s? Las partidas con el mismo nombre se reemplazan.</string>
+    <string name="transfer_settings">Ajustes del juego</string>
+    <string name="transfer_settings_hint">Los ajustes propios de Prison Architect (preferences.txt y settings.txt) en un zip. Importar reemplaza los ajustes del juego de esta instancia.</string>
+    <string name="settings_transfer_import_confirm">¿Importar %1$s en los ajustes del juego de %2$s? Los ajustes actuales se reemplazan.</string>
+    <string name="transfer_controls">Controles en pantalla</string>
+    <string name="transfer_controls_hint">El diseño de los controles en pantalla de esta instancia como archivo .json, para conservarlo o compartirlo. Importar reemplaza el diseño.</string>
+    <string name="controls_transfer_import_confirm">¿Reemplazar los controles en pantalla de %2$s con %1$s?</string>
+    <string name="transfer_exported">Exportado: %1$s (%2$d KB)</string>
+    <string name="transfer_export_failed">Error al exportar: %1$s</string>
+    <string name="transfer_nothing_to_export">todavía no hay nada que exportar</string>
+    <string name="transfer_imported">Restaurado: %1$s → %2$s</string>
+    <string name="transfer_import_failed">Error al importar: %1$s</string>
+    <string name="controls_exported">Diseño de controles exportado</string>
+    <string name="controls_imported">Diseño de controles importado en %1$s. Reinicia el juego para usarlo.</string>
+    <string name="controls_import_failed">Error al importar: %1$s</string>
+    <string name="transfer_mods">Mods</string>
+    <string name="transfer_mods_hint">Importar: un .zip de mod (una carpeta con manifest.txt) o un instalador de DLC de GOG en un zip, que se instala en esta instancia. Un mod con la misma carpeta se sustituye.</string>
+    <string name="transfer_device">Para todo el teléfono</string>
+    <string name="transfer_device_hint">El controlador Vulkan propio es del teléfono, no de una instancia.</string>
+    <string name="transfer_driver_button">Controlador propio</string>
+
+    <!-- Bottom bar, Import / export and Projects screens (2026-11, as in ValDroid, Zomdroid and RimDroid) -->
+    <string name="bottom_nav_home">Inicio</string>
+    <string name="bottom_nav_game">Juego</string>
+    <string name="bottom_nav_mods">Mods</string>
+    <string name="bottom_nav_transfer">Importar</string>
+    <string name="bottom_nav_projects">Proyectos</string>
+    <string name="projects_title">Otros proyectos</string>
+    <string name="projects_reddit_hint">Novedades de todos mis proyectos</string>
+    <string name="projects_download">Descargar</string>
+    <string name="projects_page">Página</string>
+    <string name="projects_latest_version">Última versión: %1$s</string>
+    <string name="projects_here">Estás aquí</string>
+
+    <!-- Report a bug screen (BugReportFragment) -->
+    <string name="bug_report_pick_instance">¿De qué juego es este informe?</string>
+    <string name="bug_report_intro">¿Algo salió mal? Envíanos un informe. Lleva los registros del juego, así vemos qué pasó.</string>
+    <string name="bug_report_group_email">Enviar por correo</string>
+    <string name="bug_report_steps">1. Elige el juego arriba.\n2. Pulsa Enviar por correo.\n3. En la lista que se abre, elige tu app de correo (Gmail, Outlook…).\n4. Escribe unas palabras sobre lo que pasó y envía.</string>
+    <string name="bug_report_send_email">Enviar por correo</string>
+    <string name="bug_report_pick_mail">Enviar con</string>
+    <string name="bug_report_no_email_title">¿No hay app de correo en el dispositivo?</string>
+    <string name="bug_report_no_email_text">Guarda el informe en un archivo y envíalo desde cualquier dispositivo a esta dirección. Adjunta el archivo y escribe unas palabras sobre lo que pasó.</string>
+    <string name="bug_report_copy">Copiar</string>
+    <string name="bug_report_copied">Dirección copiada</string>
+    <string name="bug_report_save_file">Guardar el informe en un archivo</string>
+    <string name="bug_report_saved">Informe guardado</string>
+    <string name="bug_report_save_failed">No se pudo guardar el informe: %1$s</string>
+    <string name="bug_report_no_mail_use_file">No hay app de correo en este dispositivo. Guarda el informe en un archivo y envíalo desde otro dispositivo.</string>
+    <string name="bug_report_preparing">Preparando el informe…</string>
+    <!-- "What's new" (LauncherFragment.maybeShowReleaseNotes) -->
+    <string name="release_notes_title">Novedades de v%1$s</string>
+    <string name="release_notes_body">– Panel de rendimiento\nAjustes → Fluidez → Información en el juego: Desactivado, Solo FPS o Panel de información.\n\n– Iconos en los botones en pantalla\nLos clics, las velocidades 1–3, girar, pausa, menú, teclado y mostrar/ocultar controles ahora tienen imágenes en lugar de letras. Las distribuciones que ya guardaste también las reciben; los botones que renombraste conservan tu texto.\n\n– Una sola pantalla para importar y exportar\n\n– Reportar un error ahora tiene su propia pantalla\n\n– Renderizador NG-GL4ES actualizado, con correcciones y mejoras de velocidad de Zomdroid</string>
+</resources>

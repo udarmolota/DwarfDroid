@@ -1,0 +1,141 @@
+DwarfDroid
+Copyright (c) 2026 udarmolota
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See the LICENSE file for the full GPL-3.0 text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+DwarfDroid is derived from PriDroid (https://github.com/udarmolota/pridroid,
+GPL-3.0, same author), version 0.1.5. The rest of this file is PriDroid's notice
+with the project name replaced; it still describes Prison Architect and is to be
+rewritten for Dwarf Fortress as the launcher is adapted.
+
+DwarfDroid does NOT include or distribute Prison Architect or any of its assets.
+Prison Architect is a proprietary game published by Paradox Interactive and
+originally developed by Introversion Software; users supply their own copy of
+the x86_64 Linux build. DwarfDroid only translates and launches that copy. This
+project is not affiliated with, endorsed by or connected to either company.
+
+================================================================================
+THIRD-PARTY COMPONENTS
+================================================================================
+
+DwarfDroid's own source code is licensed under GPL-3.0 (see LICENSE). It bundles
+and/or links the third-party components below. Their copyright notices are
+retained here as required; the GPL-3.0 of DwarfDroid does not relicense them.
+
+Per-file exception (MIT, not GPL-3.0): the anonymous Steam Workshop mod-download
+mechanism — app/src/main/java/com/dwarfdroid/SteamAnonModDownloader.java and
+app/src/main/java/com/dwarfdroid/SteamAnonModSpike.java (original work by udarmolota) —
+is licensed under the MIT License. The author may reuse it in her other projects
+(e.g. Zomdroid) and others may reuse it too, provided the copyright notice is preserved.
+MIT is GPL-compatible, so this does not affect the GPL-3.0 status of the rest of DwarfDroid.
+
+--- Native (bundled .so / linked / git submodules) ---
+
+box64                  MIT License          Copyright (c) 2020 ptitSeb
+                       (DwarfDroid uses a fork: github.com/udarmolota/dwarfdroid-box64,
+                        which remains MIT, same as upstream.)
+
+liblinkernsbypass      BSD 2-Clause License Copyright (c) 2021 Billy Laws
+
+Winlator                LGPL v2.1 or later  Copyright (c) Bruno Freitas (brunodev85)
+                        and Winlator contributors. https://github.com/brunodev85/winlator
+                        DwarfDroid's in-app X server comes from Winlator: the Java packages
+                        com/dwarfdroid/{xserver,xconnector,sysvshm} and the native sources in
+                        app/src/main/cpp/xserver (including winlator.h), carried over with
+                        the game's package name and modified for this launcher. They are
+                        distributed here as source under the LGPL, so they can be studied,
+                        changed and rebuilt; see the repository history for what changed.
+
+Mesa (libOSMesa,       MIT License          Copyright (c) The Mesa 3D Graphics
+libzfa / Zink,                              Library contributors
+softpipe, freedreno /
+Turnip Vulkan drivers)
+
+SPIRV-Cross            Apache License 2.0   Copyright (c) 2015-2021 Arm Limited
+(libspirv-cross-c-shared)                   and SPIRV-Cross contributors
+
+GL4ES                  MIT License          Copyright (c) 2016-2024 Sebastien Chevalier
+NG-GL4ES               MIT License          (fork of GL4ES; DwarfDroid bundles a build of
+                                            github.com/udarmolota/NG-GL4ES)
+
+MobileGlues            LGPL v2.1 or later   Copyright (c) MobileGlues contributors
+                       Bundled unmodified as a shared library and replaceable the
+                       same way as glibc above.
+                       https://github.com/MobileGL-Dev/MobileGlues
+
+SDL2                   zlib License         Copyright (c) 1997-2024 Sam Lantinga
+                       (the bundled x86_64 libSDL2-2.0.so.0, and the copy statically
+                        linked inside some builds of the user-supplied game)
+
+GNU C Library (glibc)  LGPL v2.1 or later   Copyright (c) Free Software Foundation
+libc.so.6, libpthread.so.0, ld-linux-x86-64.so.2
+                       Bundled unmodified, as shared libraries, so that the guest
+                       binary can link against them at run time. Under the LGPL you
+                       may replace them with your own build: unpack
+                       app/src/main/assets/bundles/libs.tar.xz, drop in a
+                       replacement of the same soname and repack. Sources for the
+                       exact versions: https://sourceware.org/glibc/
+
+GCC runtime            GPL v3 with the      Copyright (c) Free Software Foundation
+libgcc_s.so.1,         GCC Runtime Library
+libstdc++.so.6         Exception
+
+X11 client libraries   MIT License          Copyright (c) X.Org Foundation and
+(libX11, libXext, libXi, libXrandr, libXcursor, libXfixes, libXcomposite,
+ libXinerama, libXrender, libXss, libXxf86vm, libXau, libXdmcp, libxcb*,
+ libxkbcommon*)                             contributors
+
+libbsd, libmd          BSD 3-Clause / ISC   Copyright (c) their respective authors
+libuuid                BSD 3-Clause License Copyright (c) util-linux contributors
+libresolv              LGPL v2.1 or later   Copyright (c) Free Software Foundation
+libGLU                 SGI Free Software    Copyright (c) Silicon Graphics, Inc.
+                       License B 2.0
+zlib (libz.so.1)       zlib License         Copyright (c) 1995-2024 Jean-loup Gailly
+                                            and Mark Adler
+
+--- Java / Gradle dependencies ---
+
+AndroidX libraries     Apache License 2.0   Copyright (c) The Android Open Source Project
+Material Components    Apache License 2.0   Copyright (c) Google LLC
+Apache Commons Compress Apache License 2.0  Copyright (c) The Apache Software Foundation
+Gson                   Apache License 2.0   Copyright (c) Google LLC
+protobuf-java          BSD 3-Clause License Copyright (c) Google LLC
+XZ for Java            Public Domain (0BSD) by Lasse Collin and contributors
+Bouncy Castle (bcprov) Bouncy Castle License Copyright (c) The Legion of the Bouncy
+                       (MIT-style)           Castle Inc.
+JavaSteam              MIT License          Copyright (c) Lossy / JavaSteam contributors
+javasteam-depotdownloader  MIT License      Copyright (c) JavaSteam contributors
+zstd-jni               BSD 2-Clause License Copyright (c) 2015-2024 Luben Karavelov
+7-Zip-JBinding-4Android LGPL v2.1 or later  Copyright (c) Boris Brodski and the
+                       (+ the unRAR         7-Zip / p7zip authors. Used to read the
+                       restriction on the   game's archives; the unRAR code may not
+                       RAR decoder)         be used to re-create the RAR compression
+                                            algorithm.
+
+--------------------------------------------------------------------------------
+ICONS
+--------------------------------------------------------------------------------
+
+Donate icon (app/src/main/res/drawable/ic_donate.xml): "Donate" by Edward Boatman
+from the Noun Project, licensed under CC BY 3.0.
+https://thenounproject.com/icon/donate-285/
+
+The Android robot in the app icon is reproduced from work created and shared by
+Google and used according to terms described in the Creative Commons 3.0
+Attribution License.
+
+================================================================================
+Full license texts for the above are available from each project's repository.
+The bundled libraries are either permissive or (glibc, libresolv, MobileGlues,
+7-Zip-JBinding) LGPL shared libraries that can be replaced as described above.
+The LGPL code that is not a library — Winlator's X server — ships here as source
+in a public repository, which is what that licence asks for. DwarfDroid uses GPL
+version 3 because Apache-2.0 components are compatible with GPLv3, not GPLv2.
+================================================================================

@@ -1,0 +1,1205 @@
+package com.dwarfdroid;
+
+import android.system.ErrnoException;
+import android.system.Os;
+import android.view.Surface;
+import android.util.Log;
+
+import com.dwarfdroid.game.GameInstance;
+
+import java.io.File;
+
+public class GameLauncher {
+
+    private static final String TAG = "DwarfDroid/GameLauncher";
+
+    // Callback for passing log lines to the UI
+    public interface LogCallback {
+        void onLogLine(String line);
+    }
+
+    private static volatile LogCallback logCallback;
+    // GameActivity's transient loading overlay listens alongside the launcher log. Keeping this
+    // separate avoids stealing LauncherFragment's callback while the Activity is being created.
+    private static volatile LogCallback gameOverlayLogCallback;
+    private static LogcatReader logcatReader;
+
+    public static void setLogCallback(LogCallback callback) {
+        logCallback = callback;
+    }
+
+    public static void setGameOverlayLogCallback(LogCallback callback) {
+        gameOverlayLogCallback = callback;
+    }
+
+    public static void postLog(String line) {
+        LogCallback launcher = logCallback;
+        LogCallback overlay = gameOverlayLogCallback;
+        if (launcher != null) launcher.onLogLine(line);
+        if (overlay != null) overlay.onLogLine(line);
+    }
+
+    /** Device SoC fingerprint for the log: chip maker/model (API 31+) + the always-available hardware
+     *  string. Together with the GL_RENDERER line (GPU) this identifies a tester's device at a glance —
+     *  no more guessing which device a log came from. */
+    private static String deviceSoc() {
+        StringBuilder sb = new StringBuilder();
+        if (android.os.Build.VERSION.SDK_INT >= 31)
+            sb.append(android.os.Build.SOC_MANUFACTURER).append(' ').append(android.os.Build.SOC_MODEL).append(' ');
+        sb.append("[hw=").append(android.os.Build.HARDWARE).append(']');
+        return sb.toString().trim();
+    }
+
+    /** Active mods in load order, parsed from the instance's Config/ModsConfig.xml. Logged in the launch
+     *  config (dwarfdroid.log) so we have the mod set + ORDER even when the game crashes DURING mod load
+     *  (RimWorld's own mod-list log is lost to such a crash — exactly the case that hides mod/Harmony bugs).
+     *  Reveals at a glance: is our Harmony present, is it FIRST, how many mods, wrong order. */
+    private static String readActiveMods(GameInstance gi) {
+        try {
+            java.io.File cfg = new java.io.File(gi.getUserDataDir(), "Config/ModsConfig.xml");
+            if (!cfg.isFile()) return "(ModsConfig.xml not found — run the game once)";
+            StringBuilder x = new StringBuilder();
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(cfg))) {
+                String line;
+                while ((line = r.readLine()) != null) x.append(line).append('\n');
+            }
+            String s = x.toString();
+            int a = s.indexOf("<activeMods>"), b = s.indexOf("</activeMods>");
+            if (a < 0 || b < 0) return "(no <activeMods> block)";
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("<li>([^<]+)</li>").matcher(s.substring(a, b));
+            StringBuilder sb = new StringBuilder();
+            int i = 1;
+            while (m.find()) sb.append("\n                  ").append(i++).append(". ").append(m.group(1).trim());
+            return sb.length() == 0 ? "(none active)" : sb.toString();
+        } catch (Exception e) { return "(read failed: " + e.getMessage() + ")"; }
+    }
+
+    private static String buildLaunchConfig(GameInstance gi, LauncherPreferences.Renderer actualRenderer,
+                                            GpuInfo gpu,
+                                            VulkanDriverPolicy.Decision driverDecision) {
+        InstanceSettings s = gi.settings();
+        String configuredSo = driverDecision != null
+                ? driverDecision.configuredSo : s.getVulkanDriverSo();
+        String policySo = driverDecision != null
+                ? driverDecision.effectiveSo : configuredSo;
+        String actualSo = Os.getenv("DWARFDROID_VULKAN_DRIVER_NAME");
+        if (actualSo == null) actualSo = policySo;
+        String decisionReason = driverDecision != null
+                ? driverDecision.reason : "renderer does not use Vulkan driver policy";
+        if (!actualSo.equals(policySo)) {
+            decisionReason += "; overridden by Extra env vars";
+        }
+        boolean interp = s.isInterpreter();
+        return "=== DwarfDroid launch config ===\n"
+            + "instance      : " + gi.getName() + "\n"
+            + "app version   : " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")\n"
+            + "device        : " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
+                + " (Android " + android.os.Build.VERSION.RELEASE + ", API " + android.os.Build.VERSION.SDK_INT + ")\n"
+            + "soc           : " + deviceSoc() + "\n"
+            // Report the renderer the USER picked, not just the internal token. MOBILEGLUES (and the
+            // DWARFDROID_GLT harness) are remapped onto the GL4ES/EGL plumbing before launch, so printing
+            // only `actualRenderer` showed "GL4ES" for a MobileGlues run and made tester reports read as
+            // if a dead renderer had been selected.
+            + "renderer      : " + s.getRenderer().name()
+                + (actualRenderer != s.getRenderer() ? " (via " + actualRenderer.name() + " plumbing)" : "")
+                + "\n"
+            + "gpu probe     : " + (gpu != null
+                    ? gpu.displayName() + " / " + (gpu.vendor != null ? gpu.vendor : "unknown vendor")
+                    : "not queried") + "\n"
+            + "vulkan config : " + VulkanDriverPolicy.displayName(configuredSo) + "\n"
+            + "vulkan actual : " + VulkanDriverPolicy.displayName(actualSo) + "\n"
+            + "driver policy : " + decisionReason + "\n"
+            + "render scale  : " + s.getRenderScalePercent() + "%\n"
+            // Which render-resolution mode the user picked. Without this a report showing a 720p
+            // surface is ambiguous — we had to infer it from the ZFA make_current size (S22+ blurry
+            // -text report, 2026-08-05). The fixed modes render fewer pixels and upscale, so soft
+            // text on a 1080p panel is expected there, not a bug.
+            + "resolution    : " + fixedResReport(s) + fixedGeomReport() + "\n"
+            + "texture compr : " + texTierReport(s) + "\n"
+            + "debug         : " + (s.isDebug() ? "ON" : "off") + "\n"
+            + "interpreter   : " + (interp ? "ON (dynarec OFF)" : "off") + "\n"
+            + "compat mode   : " + (s.isCompatibilityMode() ? "ON (WEAKBARRIER=2 X87DOUBLE=1 MAXCPU=1)" : "off") + "\n"
+            + "box64         : DYNAREC=" + (interp ? "0" : "1")
+                + " STRONGMEM=1 BIGBLOCK=2 SAFEFLAGS=1 WEAKBARRIER=" + (s.isCompatibilityMode() ? "2 X87DOUBLE=1 MAXCPU=1" : "1") + "\n"
+            + "extra env     : " + envFieldReport(s) + "\n"
+            + "active mods   : " + readActiveMods(gi) + "\n"
+            + "(GL_RENDERER / GL_VERSION appear below once GL initialises)\n"
+            + "==============================";
+    }
+
+    /**
+     * Diagnostic fingerprint of the user-entered "Extra env vars" field. Prints the raw string AND
+     * reads each key back from the live process environment via {@link Os#getenv} — proving (a) the
+     * user actually entered something and it was saved, and (b) it was applied to the environment that
+     * box64 forwards to the guest. "(NULL!)" means the setenv did not stick (e.g. malformed token).
+     * Called from buildLaunchConfig, which runs AFTER the env field is applied, so the readback is valid.
+     */
+    /** Render-resolution mode for the log header (see the "resolution" line). */
+    private static String fixedResReport(InstanceSettings s) {
+        switch (s.getFixedResMode()) {
+            case InstanceSettings.FIXED_720_16_9:
+                return "fixed 1280x720 16:9 (black margins) — renders 720p, upscaled to the box";
+            case InstanceSettings.FIXED_720_4_3:
+                return "fixed 960x720 4:3 (black margins) — renders 720p, upscaled to the box";
+            default:
+                return "fullscreen (device native x render scale)";
+        }
+    }
+
+    /** The actual geometry a fixed mode produced, once GameActivity has laid it out. */
+    private static String fixedGeomReport() {
+        String g = lastFixedGeom;
+        return (g == null) ? "" : "\n                " + g;
+    }
+
+    /** Prison Architect texture profile for the log header. */
+    private static String texTierReport(InstanceSettings s) {
+        return s.getTexTier() == InstanceSettings.TEX_NONE
+                ? "Original"
+                : "Low memory (-safemode, large images scaled before upload)";
+    }
+
+    private static String envFieldReport(InstanceSettings s) {
+        String raw = s.getEnvVars();
+        if (raw == null || raw.trim().isEmpty()) return "(none entered)";
+        StringBuilder sb = new StringBuilder();
+        sb.append('"').append(raw.trim()).append('"');
+        for (String token : raw.trim().split("\\s+")) {
+            String[] parts = token.split("=", 2);
+            if (parts.length == 2) {
+                String k = parts[0].trim();
+                String got = Os.getenv(k);
+                sb.append("\n                  ").append(k).append(" → getenv=")
+                  .append(got == null ? "(NULL!)" : got);
+            } else {
+                sb.append("\n                  [malformed token, no '=']: ").append(token);
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Keep launcher starts at Prison Architect's title screen instead of resuming/creating a map. */
+    private static void forceMainMenu(GameInstance gameInstance) {
+        java.io.File prefs = new java.io.File(gameInstance.getGamePath(),
+                ".Prison Architect/preferences.txt");
+        try {
+            java.nio.file.Path path = prefs.toPath();
+            // On a brand-new instance the file does not exist yet, and the game's built-in default
+            // FirstTime=true auto-starts the campaign before it ever checks the attract screen.
+            // Seeding a minimal file avoids that: Directory::ReadPlainText accepts any subset of
+            // keys, and the game merges it over defaults and rewrites the full set on save.
+            String text = prefs.isFile()
+                    ? new String(java.nio.file.Files.readAllBytes(path),
+                            java.nio.charset.StandardCharsets.UTF_8)
+                    : "";
+            String updated = setPref(text,    "ShowAttractScreen", "true");
+            updated        = setPref(updated, "RecentMap",         "(empty)");
+            updated        = setPref(updated, "FirstTime",         "false");
+            // Interface scale. Locale.ROOT matters: the game parses "1.500000", and a Russian
+            // locale would otherwise format it as "1,500000" and silently reset the UI to 1x.
+            updated        = setPref(updated, "UiScale", String.format(java.util.Locale.ROOT,
+                    "%.6f", gameInstance.settings().getUiScalePercent() / 100f));
+            if (!updated.equals(text)) {
+                java.io.File parent = prefs.getParentFile();
+                if (parent != null) parent.mkdirs();
+                java.nio.file.Path tmp = new java.io.File(prefs.getParentFile(),
+                        "preferences.txt.dwarfdroid.tmp").toPath();
+                java.nio.file.Files.write(tmp, updated.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                try {
+                    java.nio.file.Files.move(tmp, path,
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                    java.nio.file.Files.move(tmp, path,
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                postLog("Startup: main menu requested (RecentMap cleared, FirstTime off)");
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not pin Prison Architect startup to the main menu", t);
+        }
+    }
+
+    /** Set "Key value" in Introversion's plain-text preference format, appending if absent. */
+    private static String setPref(String text, String key, String value) {
+        String line = String.format("%-20s %s", key, value);
+        java.util.regex.Pattern p =
+                java.util.regex.Pattern.compile("(?m)^" + key + "[ \\t]+[^\\r\\n]*$");
+        java.util.regex.Matcher m = p.matcher(text);
+        if (m.find()) return m.replaceFirst(java.util.regex.Matcher.quoteReplacement(line));
+        return text + (text.isEmpty() || text.endsWith("\n") ? "" : "\n") + line + "\n";
+    }
+
+    /** A valid zip archive with zero entries: just the 22-byte End-Of-Central-Directory record. */
+    private static final byte[] EMPTY_ZIP = {
+            0x50, 0x4B, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+    /**
+     * Park the premade-prison archive and mount an empty one so the attract screen finds no
+     * candidate maps.
+     *
+     * prisons.dat holds ONLY the 20 showcase prisons (7-17 MB each). At startup the game lists
+     * data/premadeprisons/*.prison from that archive and loads one at random UNDER the main menu -
+     * on a phone that is a ~2-minute load, single-digit FPS and an eventual OOM kill. With the
+     * list empty, AttractScreen::LoadNewMap() returns false and the game falls back to a small
+     * freshly generated world under the same, fully working main menu. The only other consumer of
+     * the archive is the in-game "Premade Prisons" browser (it lists nothing while the stub is in
+     * place). The original stays alongside as prisons.dat.orig. This runs on every launch, so
+     * getting premades back needs the .orig renamed back AND this call disabled.
+     */
+    private static void stubPremadePrisonArchive(GameInstance gameInstance) {
+        java.io.File dat  = new java.io.File(gameInstance.getGamePath(), "prisons.dat");
+        java.io.File orig = new java.io.File(gameInstance.getGamePath(), "prisons.dat.orig");
+        try {
+            if (dat.isFile() && dat.length() <= EMPTY_ZIP.length) return; // stub already in place
+            if (!dat.isFile() && !orig.isFile()) return;                  // no archive in this install
+            if (dat.isFile() && !orig.isFile() && !dat.renameTo(orig)) {
+                Log.w(TAG, "Could not park prisons.dat; premade attract prisons stay enabled");
+                return;
+            }
+            java.nio.file.Path tmp = new java.io.File(gameInstance.getGamePath(),
+                    "prisons.dat.dwarfdroid.tmp").toPath();
+            java.nio.file.Files.write(tmp, EMPTY_ZIP);
+            try {
+                java.nio.file.Files.move(tmp, dat.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                java.nio.file.Files.move(tmp, dat.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            postLog("Startup: premade prisons parked - menu opens over a generated backdrop");
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not stub out the premade-prison archive", t);
+        }
+    }
+
+    /**
+     * Dwarf Fortress launch. The game cannot be loaded in this process: its image is linked at
+     * 0x400000-0x2FBD000 and ART's heap starts at 0x2000000. It runs as a separate process
+     * (libdwarfdroid_exec.so), draws with SDL's software renderer on SDL's dummy video driver,
+     * and box64 copies each frame into memory shared with this process, which shows it
+     * (dwarfdroid_shared.h). No input and no sound yet.
+     */
+    private static void launchDwarfFortress(GameInstance gameInstance) throws ErrnoException {
+        final String game = gameInstance.getGamePath();
+
+        // box64. Its defaults were the fastest set measured on this game; of the documented
+        // settings only FASTROUND=2 helped (DF/build/BUILD_NOTES.md). The values the Prison
+        // Architect path sets must not leak in from an earlier launch in this process.
+        for (String v : new String[]{"BOX64_DYNAREC_BIGBLOCK", "BOX64_DYNAREC_SAFEFLAGS",
+                "BOX64_DYNAREC_STRONGMEM", "BOX64_DYNAREC_WEAKBARRIER", "BOX64_DYNAREC_FASTNAN",
+                "BOX64_DYNAREC_X87DOUBLE", "BOX64_MAXCPU", "BOX64_LIBGL", "BOX64_ALLOWMISSINGLIBS",
+                "DISPLAY", "SDL_DYNAMIC_API", "DWARFDROID_DIRECT_VULKAN", "DWARFDROID_GLT"})
+            Os.unsetenv(v);
+        Os.setenv("BOX64_LOG", "0", true);
+        Os.setenv("BOX64_DYNAREC", "1", true);
+        Os.setenv("BOX64_DYNAREC_FASTROUND", "2", true);
+        Os.setenv("BOX64_TRACE_FILE", game + "/box64.log", true);
+        Os.setenv("BOX64_NOPULSE", "1", true);
+
+        // The game's own SDL2 and SDL2_image are x86_64 libraries run under box64, not box64's
+        // wrappers around a native SDL: there is no native SDL here.
+        Os.setenv("BOX64_EMULATED_LIBS", "libSDL2-2.0.so.0:libSDL2_image-2.0.so.0", true);
+        Os.setenv("BOX64_LD_LIBRARY_PATH", gameInstance.getLdLibraryPathForEmulation(), true);
+
+        // The game keeps its settings and saves under $XDG_DATA_HOME/Bay 12 Games/Dwarf Fortress.
+        Os.setenv("HOME", game, true);
+        Os.setenv("XDG_DATA_HOME", game + "/.local/share", true);
+        Os.setenv("XDG_CONFIG_HOME", game, true);
+        Os.setenv("LANG", "C", true);
+        Os.setenv("LC_ALL", "C", true);
+
+        Os.setenv("SDL_VIDEODRIVER", "dummy", true);
+        Os.setenv("SDL_RENDER_DRIVER", "software", true);
+        Os.setenv("SDL_AUDIODRIVER", "dummy", true);
+        Os.setenv("ALSA_CONFIG_PATH", "/dev/null", true);
+        GameActivity.x11InputOnly = false;
+
+        // No GPU in the game process: SOFTPIPE is the one renderer value for which the
+        // standalone path creates no graphics context, and no Vulkan driver is injected.
+        Os.setenv("DWARFDROID_RENDERER", "SOFTPIPE", true);
+        Os.setenv("DWARFDROID_VULKAN_DRIVER_NAME", "", true);
+        Os.setenv("DWARFDROID_CACHE_DIR", AppStorage.requireSingleton().getCachePath(), true);
+        // Run this executable as it is, without the Unity arguments of the default path.
+        Os.setenv("DWARFDROID_EXEC", game + "/" + C.files.GAME_BIN, true);
+        Os.setenv("DWARFDROID_LAUNCH_CONFIG",
+                "launcher: " + BuildConfig.VERSION_NAME + " | Dwarf Fortress | separate process"
+                        + " | SDL software renderer | box64 defaults + FASTROUND=2", true);
+
+        postLog("Launching " + gameInstance.getName() + " [Dwarf Fortress, separate process]...");
+        postLog("Path: " + game);
+        Log.i(TAG, "Launching Dwarf Fortress instance: " + gameInstance.getName() + " at " + game);
+
+        startLogcatReader();
+        initDwarfDroidWindow();
+        int code = execStandaloneGame(game, gameInstance.getNativeLibraryPath(), null);
+        postLog("Game process ended, code=" + code);
+        Log.i(TAG, "execStandaloneGame returned code=" + code);
+        stopLogcatReader();
+        Runnable ended = gameEndedCallback;
+        if (ended != null) ended.run();
+    }
+
+    /**
+     * Called when a game that ran as a separate process has ended (Quit in its menu, or a
+     * crash). Unlike a game inside this process, its exit does not end the app, so the game
+     * screen sets this to close itself; otherwise its last frame stays up and looks like a hang.
+     */
+    private static volatile Runnable gameEndedCallback;
+
+    public static void setGameEndedCallback(Runnable callback) {
+        gameEndedCallback = callback;
+    }
+
+    /** Stops the separate game process, if one is running. For when the game screen goes away. */
+    public static native void killStandaloneGame();
+
+    public static void launch(GameInstance gameInstance) throws ErrnoException {
+
+        // Dwarf Fortress has its own short path. What follows it is still PriDroid's launch code
+        // for Prison Architect, kept until the launcher is cleaned up.
+        if (new File(gameInstance.getGamePath(), C.files.GAME_BIN).isFile()) {
+            launchDwarfFortress(gameInstance);
+            return;
+        }
+
+        // DwarfDroid currently has one proven graphics route: the ZFA compatibility profile used by
+        // Prison Architect's fixed-function OpenGL renderer. Do not inherit stale DwarfDroid choices
+        // for MobileGlues/interpreter/Mono compatibility — their controls are hidden in this fork.
+        InstanceSettings paSettings = gameInstance.settings();
+        // Renderer comes from the instance settings (Zink by default, MobileGlues where a broken
+        // Vulkan driver makes Zink crash). Anything else inherited from older builds is not a
+        // supported path for this game, so it collapses to the default rather than being launched.
+        // Allowed: ZINK_ZFA (default, Adreno) and NG_GL4ES (no-Vulkan path). A stored MOBILEGLUES
+        // collapses too - it runs but renders black; its plumbing stays reachable via an explicit
+        // DWARFDROID_GLT in the extra-env field for A/B tests.
+        if (paSettings.getRenderer() != LauncherPreferences.Renderer.NG_GL4ES)
+            paSettings.setRenderer(LauncherPreferences.Renderer.ZINK_ZFA);
+        paSettings.setInterpreter(false);
+        // Compatibility mode is the player's own choice again (see SettingsFragment) - it is the only
+        // lever left when the game dies before the first frame, as on the Exynos 9825 report.
+        // The quality selector is hidden (see fragment_settings.xml): pin the tier so a stored
+        // "Low" from an old build cannot keep launching the touch-breaking -safemode invisibly.
+        paSettings.setTexTier(InstanceSettings.TEX_NONE);
+        forceMainMenu(gameInstance);
+        stubPremadePrisonArchive(gameInstance);
+        // Safety net for the fast-loading .dat conversion: normally done once at install
+        // (InstallerService), but retry here in case that run was interrupted or the archives were
+        // added later. A no-op when every .dat is already a zip, so it costs nothing on a normal
+        // launch; only a still-RAR archive triggers a one-time conversion before the game boots.
+        DatRepacker.repackAll(new java.io.File(gameInstance.getGamePath()), GameLauncher::postLog);
+
+        // --- Audio (always on) ---
+        // Load the libasound→AAudio output shim on every launch. Its DT_SONAME is "libasound.so.2", so
+        // loading it here registers it under that soname before the guest FMOD's dlopen("libasound.so.2")
+        // runs → FMOD output reaches AAudio. Best-effort: if it fails to load, the game just runs silent.
+        // HISTORY: this used to be GATED behind a global toggle + the DwarfDroidSound PCM pack, because
+        // box64 mis-decoded Vorbis (screech) so raw stock audio was unusable. The box64 qsort_r fix
+        // (wrappedlibc.c) repaired FMOD's Vorbis codebook build, so RAW Vorbis now decodes clean —
+        // verified 2026-07-14 (DLC mech SFX + the full instrumental soundtrack). Sound just works now,
+        // so there's no toggle and no pack dependency: the shim always loads.
+        try {
+            System.loadLibrary("asoundshim");
+            postLog("Audio: libasound→AAudio shim loaded (raw Vorbis)");
+        } catch (Throwable t) {
+            Log.e(TAG, "asound shim load failed; game will be silent", t);
+        }
+
+        // --- Box64 tuning ---
+        // BOX64_LOG: 0 normally (verbose tracing = gigabyte logs). Raise to 1-2
+        // only for targeted call-sequence tracing.
+        Os.setenv("BOX64_LOG", "0", true);
+        Os.setenv("BOX64_SHOWBT", "1", true);
+        Os.setenv("BOX64_DYNAREC", "1", true);
+        // Prison Architect is a native C++ binary, not Unity/Mono JIT. Let box64 build normal
+        // cross-function blocks instead of paying RimWorld's BIGBLOCK=0 JIT/SMC penalty.
+        Os.setenv("BOX64_DYNAREC_BIGBLOCK", "2", true);
+        Os.setenv("BOX64_DYNAREC_SAFEFLAGS", "1", true);
+        // Level 1 preserves ordering at guest write boundaries without the per-store QEMU-style
+        // barriers of level 4. Keep precise FP for deterministic simulation/save data; optimise the
+        // block shape and memory barriers first, without changing game maths.
+        Os.setenv("BOX64_DYNAREC_STRONGMEM", "1", true);
+        Os.setenv("BOX64_DYNAREC_WEAKBARRIER", "1", true);
+        Os.setenv("BOX64_DYNAREC_FASTNAN", "0", true);
+        Os.setenv("BOX64_DYNAREC_FASTROUND", "0", true);
+        // BOX64_DYNAREC_DIRTY=2 TESTED 2026-06-03 (Adreno 830): REJECTED. FPS collapsed to 12→7 (got WORSE over
+        // time, opposite of cold-cache warmup) — NEVERCLEAN hotpages break Mono-JIT SMC handling. Keep default (0).
+        // "Interpreter mode" test toggle → disable box64 dynarec entirely (BOX64_DYNAREC=0,
+        // run x86_64 via the interpreter). VERY slow, but the DECISIVE diagnostic for the save
+        // corruption: if pawns serialize correctly with the dynarec OFF, the bug is a dynarec
+        // codegen miscompile (fixable via a box64 flag/patch); if they're STILL empty, it's in
+        // box64's wrapper / atomic emulation (common to both paths). Earlier this toggle tried
+        // WEAKBARRIER=0 and DF=0 — neither fixed the save, so we go to the interpreter.
+        if (gameInstance.settings().isInterpreter()) {
+            Os.setenv("BOX64_DYNAREC", "0", true);
+        }
+        // Compatibility mode → box64 dynarec FP/barrier tuning that dodges the deep "won't launch past the
+        // loading dots / black screen" bug on affected devices (Adreno 610/725, weak-Vulkan Mali). Tester-
+        // discovered: WEAKBARRIER=2 (looser memory barriers) + X87DOUBLE=1 (64-bit x87, no 80↔64 spill) →
+        // reshapes the FP↔GPR codegen so the bad pattern is avoided. Default OFF (Settings) so devices that
+        // already launch keep the safer/faster defaults. Applied before the env_vars field so a power user
+        // can still override. NOTE: a workaround, not the root fix (the deep bug is still being chased).
+        // RimWorld 1.6 (rd_x11): the load hangs in an ASYNC LongEvent whose worker thread SPINS (R
+        // state) — the SAME box64 miscompile of .NET self-replicating Parallel tasks that black-
+        // screened 1.5 def-load (ShortHashGiver.GiveAllShortHashes via Parallel.ForEach). Isolate the
+        // known fix WITHOUT the FP/barrier tuning: cap ProcessorCount to 1 so Parallel.ForEach runs
+        // inline/serial and never spawns the self-replicating workers. If this lets the load finish
+        // and a frame present, the "OnGUI repaint spin" was just the main thread waiting on the stuck
+        // parallel loader. Needs the box64 my_sched_getaffinity + syscall-204 cap (already in tree).
+        if (new java.io.File(gameInstance.getGamePath(), "rd_x11").exists()) {
+            // FPS (2026-07-11 night): 1.6 is CPU/thread-bound (GPU ~90% idle). BOX64_MAXCPU=1
+            // collapsed Mono onto 1 CPU and HALVED gameplay FPS (26-39 capped vs 62-65 uncapped,
+            // Adreno 830). The cap is NOT needed by default — it belongs to COMPAT MODE, which the
+            // devices hit by the deep box64/Mono bug (def-load SIGSEGV + destroyed-mutex abort;
+            // e.g. Adreno 644/725 — NOT a GPU-vendor split) turn on. So DEFAULT = all cores; compat
+            // mode (below) applies MAXCPU=1 + -force-gfx-direct together.
+            // textureCompression: OFF by default (the BC-compress shader hangs Turnip/A830). The
+            // "rd_texcompress" marker flips it ON to TEST the box64 CompressBC loop-bounding shim
+            // (see rd_bc_bound_loops in wrappedsdl2.c) — if that shim tames the hang, compression
+            // comes back and DLC fits in memory on 8GB devices.
+            boolean testCompress = new java.io.File(gameInstance.getGamePath(), "rd_texcompress").exists();
+            PrefsXml.pinTextureCompression(new java.io.File(gameInstance.getGamePath(),
+                    "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"), testCompress);
+            if (testCompress)
+                android.util.Log.i("DwarfDroid", "GameLauncher: rd_texcompress -> textureCompression=True (loop-cap shim test)");
+        }
+        // Native box64 save-fix scanner OFF for EVERY launch (2026-07-14). The save-bug ROOT was
+        // PROVEN to be box64's broken Android qsort mis-sorting Mono's IMT collision entries
+        // (imt_sort_slot_entries → imt_emit_ir; shadow-sorter experiment + libmono disassembly) —
+        // fixed at the root in wrappedlibc.c, so the scanner band-aid is redundant on 1.5 too, and
+        // on 1.6 it actively CRASHED saves (1.5-Mono offsets on 2022.3 Mono). Code stays in the
+        // tree (rd_savefix_off() checks mere PRESENCE of this env var); the shadow-sorter
+        // diagnostic (DWARFDROID QSORTDIV) stays active as the sensor for the no-fix validation runs.
+        Os.setenv("DWARFDROID_NO_SAVEFIX", "1", true);
+        // The inherited RimWorld mip-drop hook only sees glTexStorage2D and is inert for PA's
+        // legacy glTexImage2D uploads. Explicitly disable it; GameInstance.getArgs() maps the UI's
+        // low-memory profile to PA's own -safemode instead.
+        Os.setenv("DWARFDROID_TEX_SHRINK", "0", true);
+        Os.unsetenv("DWARFDROID_TEX_DEEP_MIN");
+        // RimWorld 1.6 GLES pivot: presence of an "rd_force_gles" marker denies Vulkan to Unity
+        // (my_vkCreateInstance -> VK_ERROR_INCOMPATIBLE_DRIVER) so its auto graphics-API selection
+        // falls back to the GfxDeviceGLES backend, which presents via native EGL and bypasses the
+        // stuck Vulkan display/present gate. Make-or-break test: does Unity fall back to GLES?
+        if (new java.io.File(gameInstance.getGamePath(), "rd_force_gles").exists()) {
+            android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> DWARFDROID_FORCE_GLES=1 (deny Vulkan, force GLES fallback)");
+            Os.setenv("DWARFDROID_FORCE_GLES", "1", true);
+        }
+        if (gameInstance.settings().isCompatibilityMode()) {
+            Os.setenv("BOX64_DYNAREC_WEAKBARRIER", "2", true);
+            Os.setenv("BOX64_DYNAREC_X87DOUBLE", "1", true);
+            // NOTE: FORWARD=0 was tried here too but REMOVED — a tester reported it made things WORSE
+            // (smaller blocks → MORE block boundaries → more FP↔GPR-boundary leaks; the bug is at the
+            // boundary transition). The proven pair is WEAKBARRIER=2 + X87DOUBLE=1.
+            // MAXCPU=1 → guest sees a single CPU → RimWorld 1.5's parallel Def load (ShortHashGiver
+            // .GiveAllShortHashes via Parallel.ForEach) runs inline/serially, avoiding the older
+            // Task.ExecuteSelfReplicating path box64 miscompiled into a worker NRE ("Caught exception
+            // while loading play data … Resetting mods config" → mods fail / black on 725 / Mali-G57).
+            // CAVEAT (verified 2026-07-18, Adreno 710 / RimWorld 1.6.4633): on 1.6 this does NOT stop
+            // the def-load crash — even with the affinity cap firing (ProcessorCount→1), 1.6's newer
+            // TPL TaskReplicator still runs and the SAME fatal RIP (libmono+0x111610) also faults from
+            // serial XmlTextReaderImpl, so the crash is a box64 SMC-page fault (false-MAPERR 2-hit cap),
+            // NOT the parallel path. So MAXCPU=1 is a 1.5 mod-load workaround only; do not treat it as a
+            // 1.6 def-load fix. Needs the box64 my_sched_getaffinity cap (wrappedlibc.c) to drop
+            // ProcessorCount. See [[save_bug_investigation]] / [[known_bugs]].
+            Os.setenv("BOX64_MAXCPU", "1", true);
+        }
+        // BOX64_PREFER_EMULATED intentionally NOT set:
+        // with prefer_emulated=1 box64 skips initWrappedLib for all non-essential libs,
+        // including SDL2 — our my2_SDL_DYNAPI_entry never fires.
+        // glibc/libm/libpthread are essential and stay wrapped regardless.
+
+        // box64 log. BOX64_TRACE_FILE is the variable box64 actually reads (it becomes box64's own
+        // `ftrace` stream, i.e. where printf_log writes); BOX64_LOG_FILE was never a box64 variable, so
+        // this used to be a no-op and every bug report came back without box64.log. Writing straight to
+        // a file also means the log survives a hard crash, unlike the stdout pipe we otherwise capture.
+        Os.setenv("BOX64_TRACE_FILE", gameInstance.getGamePath() + "/box64.log", true);
+        
+        // Unity writes Player.log here
+        Os.setenv("HOME", gameInstance.getGamePath(), true);
+        Os.setenv("XDG_CONFIG_HOME", gameInstance.getGamePath(), true);
+        // (CJK text is handled by the standalone "DwarfDroid CJK Font" mod — a runtime font swap that keeps
+        // resources.assets untouched — not by the launcher. The old /usr/share/fonts OS-font redirect was
+        // a dead end: Unity never reads OS fonts under box64.)
+
+        // Library path for box64 to find x86_64 .so files
+        Os.setenv("BOX64_LD_LIBRARY_PATH", gameInstance.getLdLibraryPathForEmulation(), true);
+
+        // Renderer-specific env vars
+        // Read the instance's renderer choice (normalised above: ZINK_ZFA or MOBILEGLUES). This
+        // was hardcoded to ZINK_ZFA during the port, which silently overrode the settings UI.
+        LauncherPreferences.Renderer renderer = paSettings.getRenderer();
+        // RimWorld 1.6 GLES pivot: the "rd_force_gles" marker forces the ZINK_ZFA renderer
+        // (real desktop GL Core over Zink/Turnip). Unity 1.6 creates its GL context via GLX;
+        // box64's wrappedlibgl.c routes glX* -> ZFA, so Unity renders GL and presents via
+        // glXSwapBuffers -> zfa_swap -> ANativeWindow, bypassing the broken Vulkan present-gate.
+        // Must run BEFORE the switch below so the full ZFA env (BOX64_LIBGL=libzfa etc.) applies.
+        boolean forceGlesZfa = new java.io.File(gameInstance.getGamePath(), "rd_force_gles").exists();
+        // 2026-08-09: MOBILEGLUES survives the 1.6 pin — wrappedlibgl's bridge grew an
+        // EGL-translator backend (rd_bridge_*), so Unity's glX calls can land on the
+        // GL4ES/EGL context running MobileGlues instead of ZFA. Every other renderer
+        // still pins to ZFA on 1.6.
+        if (forceGlesZfa && (renderer == LauncherPreferences.Renderer.MOBILEGLUES
+                          || renderer == LauncherPreferences.Renderer.NG_GL4ES)) {
+            android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles + MOBILEGLUES -> GLX->EGL-translator bridge (experimental)");
+        } else if (forceGlesZfa) {
+            renderer = LauncherPreferences.Renderer.ZINK_ZFA;
+            android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> renderer=ZINK_ZFA (GLX->ZFA pivot for 1.6)");
+            // (2026-07-10 cleanup: the earlier CALLRET=0/FORWARD=0/NODYNAREC/DYNACACHE=0 dynarec
+            // suspicion was DISPROVEN — the real bug was our bridge writing through shifted args.
+            // Removed: FORWARD=0 fragments dynablocks (slower + more RAM), and RAM is now the
+            // limiting factor for the 1.6 loading peak on 12GB devices.)
+            // CONFIRMED dynarec miscompile (interpreter run passes this point and creates 3 GL
+            // contexts): SDL's statically-linked X11_GL_LoadLibrary (runtime 0x3f019457d4, fault
+            // 0x3f01945a6e) reloads the Display pointer as garbage after the bridged
+            // glXQueryExtension call. Surgical fix: interpret ONLY that loader (runs once at GL
+            // init, zero steady-state cost); dynarec stays on everywhere else. Range covers the
+            // loader + its visual-picking helper (0x3f019460fb).
+            android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> dynarec fully on (diag knobs removed)");
+        }
+        // Experimental GL-translator harness (2026-08-09): DWARFDROID_GLT=<soname> in the extra-env
+        // field routes the GL4ES plumbing at an alternative GL->GLES translator dropped into the
+        // deps dir — the NG-GL4ES (Krypton 4.50) vs MobileGlues smoke test for the broken-Vulkan
+        // device class (A11 Adreno 640, Mali). Parsed from the SETTING here because the extra-env
+        // field itself is only exported to the environment further down, AFTER this switch.
+        // 1.5/SDL path only: on 1.6 the rd_force_gles marker owns the renderer (GLX->ZFA bridge).
+        String glTranslator = null;
+        {
+            String rawEarly = gameInstance.settings().getEnvVars();
+            if (rawEarly != null) {
+                for (String tok : rawEarly.trim().split("\\s+"))
+                    if (tok.startsWith("DWARFDROID_GLT="))
+                        glTranslator = tok.substring("DWARFDROID_GLT=".length()).trim();
+            }
+            if (glTranslator != null && glTranslator.isEmpty()) glTranslator = null;
+            // The MOBILEGLUES renderer setting is exactly this harness with the lib pre-picked —
+            // no env var needed. On 1.6 it now flows through too (GLX->EGL-translator bridge).
+            // An explicit DWARFDROID_GLT still wins for A/B.
+            if (glTranslator == null && renderer == LauncherPreferences.Renderer.MOBILEGLUES) {
+                glTranslator = "libmobileglues.so";
+                android.util.Log.i("DwarfDroid", "GameLauncher: renderer=MOBILEGLUES -> translator libmobileglues.so");
+            }
+            if (glTranslator == null && renderer == LauncherPreferences.Renderer.NG_GL4ES) {
+                glTranslator = "libng_gl4es.so";
+                android.util.Log.i("DwarfDroid", "GameLauncher: renderer=NG_GL4ES -> translator libng_gl4es.so");
+            }
+            if (glTranslator != null) {
+                renderer = LauncherPreferences.Renderer.GL4ES;   // reuse the whole GL4ES/EGL plumbing
+                // Exported so BOTH later stages see it without re-parsing the settings field:
+                // GameInstance.getArgs() forces -force-gfx-direct while a translator is active
+                // (EGL contexts don't migrate to Unity's render thread — the 1.5 threaded A/B
+                // black-screened), and the native side logs it with the launch config.
+                Os.setenv("DWARFDROID_GLT", glTranslator, true);
+                android.util.Log.i("DwarfDroid", "GameLauncher: DWARFDROID_GLT=" + glTranslator + " -> renderer=GL4ES (translator active)");
+                // DXT -> ETC2 transcode ON BY DEFAULT for every MobileGlues launch (her call,
+                // 2026-08-13). Two reasons, one per GPU family: non-Adreno (Mali/PowerVR/Xclipse)
+                // has no S3TC at all — without the decode the world renders black (Infinix field
+                // report); and even Adreno turned out FASTER on ETC2 than on its own desktop-DXT
+                // path (+50% on the S25 same-save test) — mobile drivers treat ETC2 as the
+                // first-class format. The extra-env field applies later, so =0 there is the
+                // escape hatch for A/B on any device.
+                Os.setenv("DWARFDROID_GLT_DECODE_S3TC", "1", true);
+                Os.setenv("DWARFDROID_GLT_ETC2", "1", true);
+                // Threaded rendering, ON BY DEFAULT for MobileGlues (her call after playing it,
+                // 2026-08-15) — roughly double the frame rate on 1.6, and the loss of sharpness at
+                // low zoom turned out not to be noticeable in play.
+                //
+                // The two variables ship as a PAIR and cannot be split: the second render thread is
+                // what doubles the fps, and on this renderer it also corrupts sampling of minified
+                // texture copies (red patches over plants and rocks when zoomed out). Clamping
+                // minification to level 0 is the ONLY thing that removes it — the defect is inside
+                // MobileGlues or its use of the Adreno GLES driver, with everything above it cleared
+                // by experiment (docs/BRIEF_mg_threaded_red_textures_round2.md). Set explicitly so a
+                // power user can still override either half from the extra-env field, which is
+                // applied after this.
+                Os.setenv("DWARFDROID_GLT_THREADED", "1", true);
+                Os.setenv("DWARFDROID_GLT_NOMIP", "tex", true);
+                // The launcher already owns frame pacing when a cap is selected. On NG, leaving
+                // EGL swap interval 1 enabled as well makes the cap race the display refresh and
+                // can produce periodic long frames. Let the explicit pacer own NG timing; keep
+                // MobileGlues unchanged until it is measured separately.
+                if (paSettings.getFpsCap() > 0 && glTranslator.contains("ng_gl4es"))
+                    Os.setenv("DWARFDROID_GLT_NOVSYNC", "1", true);
+                else
+                    Os.unsetenv("DWARFDROID_GLT_NOVSYNC");
+                // MobileGlues drops Unity 2019's GL_RED sub-uploads for dynamic font atlases.
+                // Enable the direct GLES replay only on the affected 1.5 SDL path.
+                if (!new java.io.File(gameInstance.getGamePath(), "rd_x11").exists())
+                    Os.setenv("DWARFDROID_GLT_FONTFIX", "1", true);
+                else
+                    Os.unsetenv("DWARFDROID_GLT_FONTFIX");
+                android.util.Log.i("DwarfDroid", "GameLauncher: threaded render ON by default (+mip clamp; override via extra env)");
+                android.util.Log.i("DwarfDroid", "GameLauncher: translator -> DXT->ETC2 transcode ON (default; override via extra env)");
+            } else {
+                Os.unsetenv("DWARFDROID_GLT");   // stale values from a previous launch must not leak
+                Os.unsetenv("DWARFDROID_GLT_DECODE_S3TC");
+                Os.unsetenv("DWARFDROID_GLT_ETC2");
+                Os.unsetenv("DWARFDROID_GLT_FONTFIX");
+                Os.unsetenv("DWARFDROID_GLT_NOVSYNC");
+            }
+        }
+        // The enum name maps 1:1 to the native renderer token parsed in dwarfdroid.c
+        // (GL4ES / ZINK_ZFA / ZINK_OSMESA / SOFTPIPE).
+        Os.setenv("DWARFDROID_RENDERER", renderer.name(), true);  // read by dwarfdroid.c on init
+        Os.setenv("DWARFDROID_CACHE_DIR", AppStorage.requireSingleton().getCachePath(), true);
+
+        GpuInfo launchGpu = null;
+        VulkanDriverPolicy.Decision driverDecision = null;
+
+        // The launcher process can survive a game session. Clear renderer-private state before
+        // applying the selected renderer so a previous Zink run cannot leak into NG/GL4ES.
+        Os.unsetenv("ZINK_DEBUG");
+        Os.unsetenv("ZINK_DESCRIPTORS");
+        Os.unsetenv("MESA_DEBUG");
+        Os.unsetenv("MESA_GLSL");
+
+        switch (renderer) {
+            case GL4ES:
+                // Absolute path, not bare soname: libgl4es.so lives in the app's
+                // private dependencies dir, which the isolated linker namespace
+                // does NOT resolve by soname.  dlopen() by full path loads it
+                // directly (the dir is a permitted path in the namespace).
+                // Without this box64 logs "Cannot dlopen libgl4es.so" → no GL
+                // backend → every GL entry point resolves to NULL → Unity crashes
+                // (SIGSEGV @0x0) the moment it calls a GL function.
+                String gltSo = glTranslator != null ? glTranslator : "libgl4es.so";
+                Os.setenv("BOX64_LIBGL",
+                    AppStorage.requireSingleton().getGl4esLibsPath() + "/" + gltSo,
+                    true);
+                if (gltSo.contains("ng_gl4es")) {
+                    // NG-GL4ES (Krypton): per the 2026-08-07 audit — GLES3 backend, EXPLICIT GL 3.3
+                    // (an explicit LIBGL_GL also bypasses its internal Qualcomm gate). The mandatory
+                    // updateSimpleShaderConvState(0) call happens native-side (dwarfdroid.c, GLT block).
+                    Os.setenv("LIBGL_ES", "3", true);
+                    Os.setenv("LIBGL_GL", "33", true);
+                } else if (gltSo.contains("mobileglues")) {
+                    // MobileGlues: no LIBGL_* knobs — its config lives in MG_DIR_PATH/config.json and
+                    // it writes its own log there too; point it at our cache dir so both are reachable.
+                    Os.setenv("MG_DIR_PATH", AppStorage.requireSingleton().getCachePath(), true);
+                    // Write MG's config.json ourselves (2026-08-13). Two knobs matter: the FSR1
+                    // upscaler (DWARFDROID_GLT_FSR=1..4 in the extra-env field; render smaller,
+                    // upscale sharper — the blurry-fonts experiment) and the GLSL shader cache
+                    // (faster reloads + it dumps translated shaders to disk = the plant-jitter
+                    // diagnosis avenue). Every OTHER int key is written explicitly with today's
+                    // default: MG reads a MISSING key as -1, and -1 lands as "true" in some
+                    // boolean knobs — a partial file would silently enable compute shaders etc.
+                    int fsr = 0;
+                    String rawFsr = gameInstance.settings().getEnvVars();
+                    if (rawFsr != null) {
+                        for (String tok : rawFsr.trim().split("\\s+"))
+                            if (tok.startsWith("DWARFDROID_GLT_FSR="))
+                                try { fsr = Integer.parseInt(tok.substring("DWARFDROID_GLT_FSR=".length()).trim()); }
+                                catch (NumberFormatException ignored) {}
+                    }
+                    if (fsr < 0 || fsr > 4) fsr = 0;   // 0=off, 1=UltraQuality .. 4=Performance
+                    java.io.File mgCfg = new java.io.File(AppStorage.requireSingleton().getCachePath(), "config.json");
+                    try (java.io.FileWriter fw = new java.io.FileWriter(mgCfg)) {
+                        fw.write("{\n"
+                            + "  \"enableANGLE\": 0,\n"
+                            + "  \"enableNoError\": 0,\n"
+                            + "  \"enableExtComputeShader\": 0,\n"
+                            + "  \"enableExtTimerQuery\": 0,\n"
+                            + "  \"enableExtDirectStateAccess\": 0,\n"
+                            + "  \"maxGlslCacheSize\": 64,\n"
+                            + "  \"angleDepthClearFixMode\": 0,\n"
+                            + "  \"customGLVersion\": 0,\n"
+                            + "  \"hideMGEnvLevel\": 0,\n"
+                            + "  \"fsr1Setting\": " + fsr + "\n"
+                            + "}\n");
+                        android.util.Log.i("DwarfDroid", "GameLauncher: MobileGlues config.json written (fsr1Setting=" + fsr
+                            + ", glslCache=64MB)");
+                    } catch (java.io.IOException e) {
+                        android.util.Log.w("DwarfDroid", "GameLauncher: MobileGlues config.json write failed: " + e);
+                    }
+                } else {
+                    Os.setenv("LIBGL_ES", "3", true);   // GL4ES: use GLES3 backend → reports OpenGL 3.2
+                    Os.setenv("LIBGL_GL", "32", true);  // GL4ES: advertise OpenGL 3.2 (Unity requires ≥3.2)
+                    Os.setenv("LIBGL_MIPMAP", "1", true);
+                }
+                Os.setenv("DWARFDROID_GLES_MAJOR", "3", true);
+                Os.setenv("DWARFDROID_GLES_MINOR", "0", true);
+                // Prison Architect links libSDL2 DYNAMICALLY (lib64/libSDL2-2.0.so.0, 6.3 MB,
+                // X11-only video). The SDL_DYNAMIC_API stub path inherited from DwarfDroid exists
+                // only for RimWorld's STATIC SDL2: wrappedsdl2.c is a bespoke DYNAPI shim, not a
+                // thunk onto a real native SDL2 — there is NO native arm64 libSDL2 in this app at
+                // all (verified: not one APK library exports a single SDL_* symbol; its 709-entry
+                // private header is a forwarding table with nothing behind it). So when box64
+                // force-wraps libSDL2 for a dynamically-linked game, the game's PLT finds nothing:
+                //   PltResolver: Symbol SDL_GetVersion not found ... in PrisonArchitect.x86_64
+                // Emulate the game's own SDL2 instead and let it talk X11 to our in-app X server
+                // (SDL_VIDEODRIVER=x11 and DISPLAY come from the rd_x11 block above). This is the
+                // same configuration the rd_x11_test branch already uses for reference X clients.
+                // libasound deliberately stays NATIVE so audio still reaches the AAudio shim.
+                Os.setenv("BOX64_EMULATED_LIBS", "libSDL2-2.0.so.0", true);
+                Os.unsetenv("SDL_DYNAMIC_API");
+                break;
+            case ZINK_ZFA: {
+                // GPU path: Zink (GL-on-Vulkan) via libzfa. (SOFTPIPE has its own
+                // case below — it uses OSMesa, NOT libzfa, because the zfa frontend
+                // hardcodes a Zink screen and ignores GALLIUM_DRIVER.)
+                boolean soft = false;
+                // Absolute path so host dlopen() in the parent finds libzfa.so
+                // (the isolated namespace does not resolve it by bare soname).
+                String arm64Dir = AppStorage.requireSingleton().getGl4esLibsPath();
+                Os.setenv("BOX64_LIBGL", arm64Dir + "/libzfa.so", true);
+                Os.setenv("GALLIUM_DRIVER", soft ? "softpipe" : "zink", true);
+                Os.setenv("MESA_GL_VERSION_OVERRIDE", "4.3", true);
+                Os.setenv("MESA_GLSL_VERSION_OVERRIDE", "430", true);
+                // Keep Mesa diagnostics out of normal gameplay: MESA_DEBUG reports GL errors to
+                // stderr and is meant for targeted debugging. ZINK_DEBUG=compact is not logging;
+                // it limits descriptor-set pressure. Mesa documents "lazy" as the descriptor mode
+                // that aims for the least CPU work, which suits PA's many small legacy draws.
+                if (gameInstance.settings().isDebug()) {
+                    Os.setenv("MESA_DEBUG", "1", true);
+                    Os.setenv("MESA_GLSL", "errors", true);
+                } else {
+                    Os.unsetenv("MESA_DEBUG");
+                    Os.unsetenv("MESA_GLSL");
+                }
+                if (!soft) {
+                    Os.setenv("ZINK_DEBUG", "compact", true);
+                    Os.setenv("ZINK_DESCRIPTORS", "lazy", true);
+                }
+                // libzfa.so exports a fixed classic-GL symbol set but is MISSING the
+                // entry points for several advertised extensions (whole DSA family,
+                // internalformat_query, timer_query, sparse_texture, blend_equation_
+                // advanced, OES_EGL_image).  Mesa still advertises them (driver
+                // supports them internally), so Unity loads those entry points via
+                // SDL_GL_GetProcAddress, gets NULL (not in libzfa), then CALLS them
+                // → jump to 0x0 → crash.  Disable these extensions so Unity routes
+                // through the classic GL paths libzfa DOES export.
+                Os.setenv("MESA_EXTENSION_OVERRIDE",
+                    // Prison Architect's legacy GLee loader checks ONLY the old
+                    // GL_EXT_framebuffer_object bit before constructing an offscreen
+                    // framebuffer.  A 4.3 compatibility context exposes the same API
+                    // as core/ARB FBO, but Mesa no longer lists the EXT spelling; the
+                    // game's factory consequently returns NULL and the caller
+                    // dereferences it in VisibilitySystem::SetupVisibilitySystem.
+                    // Advertise the compatibility spelling; Box64 aliases any missing
+                    // EXT entry-point names to their identical core counterparts.
+                    "+GL_EXT_framebuffer_object"
+                    // Force-advertise BC/S3TC texture compression. RimWorld textures are
+                    // DXT/BC; Adreno/Turnip exposes these (no-op here), but the Mali Vulkan
+                    // driver lacks textureCompressionBC, so Zink hides s3tc and DXT textures
+                    // load as BLACK. Forcing them on lets Mesa's built-in software BC
+                    // decoder handle uploads, so textures render on Mali too.
+                    + " +GL_EXT_texture_compression_s3tc +GL_EXT_texture_compression_rgtc +GL_ARB_texture_compression_bptc"
+                    + " -GL_ARB_direct_state_access"
+                    + " -GL_ARB_internalformat_query -GL_ARB_internalformat_query2"
+                    + " -GL_ARB_timer_query"
+                    + " -GL_ARB_sparse_texture -GL_ARB_sparse_texture2 -GL_ARB_sparse_texture_clamp"
+                    + " -GL_KHR_blend_equation_advanced -GL_KHR_blend_equation_advanced_coherent"
+                    + " -GL_OES_EGL_image",
+                    true);
+                // Custom Turnip Vulkan ICD for Adreno (loaded by load_linker_hook
+                // in the parent, before zfaCreateContext).  Bare name — resolved
+                // via the dwarfdroid namespace search path by linkernsbypass.
+                // Chosen in Settings (driver spinner); defaults to libvulkan_freedreno.so.
+                // Empty string = "System" option = use the phone's own Vulkan driver
+                // (dwarfdroid.c treats empty as NULL and skips the bundled Turnip ICD).
+                // Software path needs no Vulkan ICD; GPU (Zink) path uses the chosen driver.
+                String configuredDriver = soft ? "" : gameInstance.settings().getVulkanDriverSo();
+                launchGpu = GpuInfo.query();
+                // A stored, empty driver = the player deliberately picked "System" in the spinner
+                // (instance creation always writes the advised driver, so an empty stored value is
+                // a conscious override). Honour it instead of re-imposing a Turnip — Adreno 640
+                // crashes on every bundled Turnip, so System is its only working path.
+                boolean explicitSystem = !soft
+                        && gameInstance.settings().hasExplicitDriver()
+                        && configuredDriver.isEmpty();
+                driverDecision = VulkanDriverPolicy.resolve(
+                        configuredDriver, launchGpu, forceGlesZfa, explicitSystem);
+                if (!driverDecision.configuredSo.equals(driverDecision.effectiveSo)) {
+                    // Migrate stale or incompatible saved choices so Settings and later launches
+                    // reflect the driver that actually worked on this device.
+                    gameInstance.settings().setVulkanDriverSo(driverDecision.effectiveSo);
+                }
+                Log.i(TAG, "GPU '" + launchGpu.displayName() + "': " + driverDecision.reason
+                        + " (configured=" + VulkanDriverPolicy.displayName(driverDecision.configuredSo)
+                        + ", effective=" + VulkanDriverPolicy.displayName(driverDecision.effectiveSo) + ")");
+                Os.setenv("DWARFDROID_VULKAN_DRIVER_NAME", driverDecision.effectiveSo, true);
+                // See the GL4ES branch: this game links libSDL2 dynamically, so the DYNAPI
+                // stub path (built for RimWorld's static SDL2) leaves its PLT unresolved.
+                // Emulate the game's own SDL2 and let it reach the in-app X server.
+                Os.setenv("BOX64_EMULATED_LIBS", "libSDL2-2.0.so.0", true);
+                Os.unsetenv("SDL_DYNAMIC_API");
+                break;
+            }
+            case SOFTPIPE: {
+                // CPU software renderer: Mesa softpipe via OSMesa (OFFSCREEN) + a
+                // manual blit to the surface (dwarfdroid.c). Bypasses GPU/Vulkan/EGL
+                // entirely → works on ANY device (Mali/PowerVR/old Mali where Zink
+                // fails or mis-renders), supports all texture formats incl. BC, but
+                // is slower (CPU). Unlike Zink it does NOT go through libzfa (the zfa
+                // frontend hardcodes a Zink screen and ignores GALLIUM_DRIVER), so we
+                // load libOSMesa directly. libOSMesa.so is loaded by dwarfdroid.c via
+                // the dwarfdroid linker namespace (so libcutils/liblog resolve); box64
+                // resolves GL entry points from that handle (g_osmesa_handle).
+                Os.setenv("BOX64_LIBGL", "libOSMesa.so", true);
+                Os.setenv("GALLIUM_DRIVER", "softpipe", true);
+                // softpipe caps at GL 3.3 (RimWorld/Unity need only 3.2 core).
+                Os.setenv("MESA_GL_VERSION_OVERRIDE", "3.3", true);
+                Os.setenv("MESA_GLSL_VERSION_OVERRIDE", "330", true);
+                // NOTE: large textures (BC7 hero-art) render BLACK on softpipe — but
+                // on-device testing proved this is NOT a compression issue: disabling
+                // all compression so Unity CPU-decompresses to RGBA still rendered
+                // black (and forced slow emulated decompress). So we DON'T override
+                // texture-compression extensions here — softpipe uses its native set
+                // (faster). The black-large-texture bug is tracked separately (likely a
+                // softpipe mip/sampling issue). softpipe also has the full libOSMesa, so
+                // unlike ZFA we don't need the DSA/query-disable overrides either.
+                // Pure CPU → no Vulkan ICD. Empty = dwarfdroid.c skips the Turnip inject.
+                Os.setenv("DWARFDROID_VULKAN_DRIVER_NAME", "", true);
+                // See the GL4ES branch: this game links libSDL2 dynamically, so the DYNAPI
+                // stub path (built for RimWorld's static SDL2) leaves its PLT unresolved.
+                // Emulate the game's own SDL2 and let it reach the in-app X server.
+                Os.setenv("BOX64_EMULATED_LIBS", "libSDL2-2.0.so.0", true);
+                Os.unsetenv("SDL_DYNAMIC_API");
+                break;
+            }
+            case ZINK_OSMESA:
+                Os.setenv("BOX64_LIBGL", "libOSMesa.so", true);
+                Os.setenv("GALLIUM_DRIVER", "zink", true);
+                Os.setenv("MESA_GL_VERSION_OVERRIDE", "4.3", true);
+                Os.setenv("MESA_GLSL_VERSION_OVERRIDE", "430", true);
+                String vulkanDriverName = LauncherPreferences.requireSingleton().getVulkanDriver().libName;
+                if (vulkanDriverName != null) {
+                    Os.setenv("DWARFDROID_VULKAN_DRIVER_NAME", vulkanDriverName, true);
+                }
+                break;
+        }
+
+        // RimWorld 1.6 GLES pivot — AI-consensus one-run Zink diagnostics (brief v12). Applied
+        // AFTER the renderer switch so they override ZINK_DEBUG=compact from the ZINK_ZFA case.
+        // Goal: name what silently kills zink's batch state at the splash-unload present.
+        if (forceGlesZfa) {
+            // Verdict from the serialized-Zink diagnostic runs (brief v12): VK_ERROR_DEVICE_LOST
+            // during the splash-unload frame, detected at the pre-flush glFinish (swap_phase=1),
+            // on BOTH drivers, NOT caused by threading (full serialization didn't change it), NOT
+            // by rebinds/ConfigureNotify (both eliminated), NOT by missing GL entry points (libzfa
+            // exports all suspects incl. glFenceSync family). => Mesa 25.0.2 zink/kopper bug class
+            // fixed upstream in 25.2.4/25.3 ("reset batch states on destroy", "kopper dt without
+            // swapchain when pruning batch usage"). Real fix = rebuild libzfa on newer Mesa.
+            // Keep only the cheap always-useful markers; the heavy ZINK_DEBUG serialization is
+            // removed (caused visible flicker, changed nothing about the bug).
+            // AI-brief-v13 consensus batch:
+            // - NO MESA_VK_ABORT_ON_DEVICE_LOSS: it abort()s before Turnip/kgsl emit their fault
+            //   report (and stdio buffering already ate the mesa.log message once). Let the process
+            //   live past the device-lost so logcat captures the fault details.
+            // - NO MESA_LOG_FILE: default Android mesa logging goes to logcat (unbuffered).
+            // - TU_DEBUG=syncdraw: Turnip waits for the GPU after every draw/dispatch/blit → the
+            //   fault becomes synchronous with the guilty submission instead of surfacing at glFinish.
+            // CONTROL RUN (Codex consensus): both diagnostic overrides REMOVED — no TU_DEBUG=syncdraw,
+            // no -GL_ARB_buffer_storage hide — back to the ORIGINAL death mode, with the sanity shims
+            // (now incl. glBufferStorage) + external VmSize/maps polling as the only observers. The
+            // buffer_storage hide reshaped the failure into a staging-BO mmap flood; measure clean.
+            // Remaining crash after upload-pacing: a NATIVE zink worker thread dies at
+            // libzfa+0xdc8e1c (NULL+0x30) ~768MB into the atlas bake (guest RIP parked at an
+            // unrelated mprotect bridge = fault is on a mesa-internal thread). Prime suspect:
+            // the shader/pipeline DISK-CACHE worker. Test: disable the mesa shader cache.
+            // SYMBOLIZED (unstripped libzfa): the crash is zink_kopper_present_queue ->
+            // destroy_swapchain — a race on kopper's threaded present queue while old swapchains
+            // are pruned (our ROTATE_90 surface makes every present SUBOPTIMAL -> constant
+            // swapchain recreation). flushsync makes presents synchronous on the caller thread:
+            // no present-queue thread, no race. (Tested before, but the kgsl-3GB OOM layer was
+            // masking everything then; now upload-pacing has removed that layer.)
+            // FPS LEVER (2026-07-11 eve): flushsync forces a SYNCHRONOUS present on the caller
+            // thread every frame — it was the cheap guard against the kopper present-queue race
+            // (destroy_swapchain on the SUBOPTIMAL-recreation storm). That race is now closed at
+            // the source (zink_kopper NULL-dt guard + no-SUBOPTIMAL-recreate, both in libzfa), so
+            // the per-frame sync should be droppable. 1.5 runs 68 FPS vs 1.6's 25-29 with flushsync
+            // on → prime FPS suspect. Gated behind a marker so we can flip it per-instance without a
+            // rebuild: create "rd_flushsync" in the instance dir to force it back on if the race
+            // returns. Default (no marker) = OFF = try for the FPS win.
+            boolean forceFlushsync = new java.io.File(gameInstance.getGamePath(), "rd_flushsync").exists();
+            if (forceFlushsync) {
+                Os.setenv("ZINK_DEBUG", "flushsync", true);
+                android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> ZINK_DEBUG=flushsync (rd_flushsync marker present)");
+            } else {
+                android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> flushsync OFF (FPS lever; kopper race guarded in libzfa)");
+            }
+            // GPU-hang hunt CLOSED (2026-07-11): the killer was Unity's runtime BC-compression
+            // shader (Hidden/CompressBC: fragment shader + writeonly uimage2D imageStore) that
+            // RimWorld runs on the baked atlases when textureCompression=True — Turnip/A830
+            // hangs the GPU executing it (kgsl hang-class fault, no pagefault). Fixed by setting
+            // <textureCompression>False</textureCompression> in RimWorld's Config/Prefs.xml.
+            // The diagnostic envs (DWARFDROID_GL_LOG_AFTER_SUB / DWARFDROID_PACE_MB / swap-skip)
+            // are gone; the box64 shims stay but are inert without them.
+        }
+
+        // Debug extras — when debug mode is on, keep box64 log modest.
+        // BOX64_LOG=1 gives useful high-level markers (lib loading, GL, our DWARFDROID lines).
+        // We DELIBERATELY do NOT enable BOX64_DYNAREC_LOG: under Mono's Boehm GC (libmonobdwgc),
+        // its atomic CMPXCHG writes hit box64's bridge region as self-modifying code, so
+        // DYNAREC_LOG=1 floods thousands of "Detecting a Hotpage"/"Writting from…" lines per
+        // second. The log I/O alone stalls the game into an apparent hang/crash — especially with
+        // GC-heavy mods (e.g. Performance Optimizer). Keep it off so debug mode stays usable.
+        if (gameInstance.settings().isDebug()) {
+            Os.setenv("BOX64_LOG", "1", true);
+            Os.setenv("BOX64_DYNAREC_LOG", "0", true);
+        }
+
+        // Custom env vars (KEY=VALUE pairs separated by spaces) — PER-INSTANCE (falls back to global).
+        // MUST be applied after ALL defaults above — including the debug extras — so a power-user/
+        // diagnostic value (e.g. BOX64_LOG=2 for an mmap trace) always wins. It used to run before the
+        // debug block, which silently clobbered a user-set BOX64_LOG with the debug default of 1.
+        String rawEnvVars = gameInstance.settings().getEnvVars();
+        if (rawEnvVars != null && !rawEnvVars.trim().isEmpty()) {
+            for (String token : rawEnvVars.trim().split("\\s+")) {
+                String[] parts = token.split("=", 2);
+                if (parts.length == 2) {
+                    Os.setenv(parts[0].trim(), parts[1].trim(), true);
+                }
+            }
+        }
+
+        // Release builds keep the tested PA-balanced profile after custom env processing. Debug
+        // builds deliberately remain overridable for controlled A/B runs.
+        if (!BuildConfig.DEBUG && rawEnvVars != null) {
+            String[][] clamp = {
+                {"BOX64_DYNAREC_BIGBLOCK", "2"}, {"BOX64_DYNAREC_FASTNAN", "0"},
+                {"BOX64_DYNAREC_FASTROUND", "0"}, {"BOX64_DYNAREC_STRONGMEM", "1"}
+            };
+            for (String[] kv : clamp) {
+                String v = Os.getenv(kv[0]);
+                if (v != null && !v.equals(kv[1])) {
+                    Os.setenv(kv[0], kv[1], true);
+                    postLog("Profile: ignored release override " + kv[0] + "=" + v
+                            + " (forced PA-balanced " + kv[1] + ")");
+                }
+            }
+        }
+
+        // Self-describing launch header: passed to native (DWARFDROID_LAUNCH_CONFIG) so it lands at
+        // the top of dwarfdroid.log, AND mirrored to the on-screen launcher log. Makes any pasted log
+        // say exactly which renderer/driver/settings produced it.
+        String launchConfig = buildLaunchConfig(gameInstance, renderer, launchGpu, driverDecision);
+        Os.setenv("DWARFDROID_LAUNCH_CONFIG", launchConfig, true);
+        for (String line : launchConfig.split("\n")) postLog(line);
+
+        Log.i(TAG, "Launching RimWorld instance: " + gameInstance.getName());
+        Log.i(TAG, "Game path: " + gameInstance.getGamePath());
+        Log.i(TAG, "Renderer: " + renderer.name());
+        Log.i(TAG, "BOX64_LD_LIBRARY_PATH: " + gameInstance.getLdLibraryPathForEmulation());
+
+        // Force "C" locale — Android/Bionic has no glibc locale data files,
+        // so std::locale("") with LANG=en_US.UTF-8 throws
+        // "locale::facet::_S_create_c_locale name not valid" and aborts.
+        Os.setenv("LANG", "C", true);
+        Os.setenv("LC_ALL", "C", true);
+
+        // No X11/Wayland on Android — use offscreen SDL2 backend so Unity doesn't
+        // crash trying to connect to a display server that doesn't exist.
+        // Rendering to screen is handled separately via ANativeWindow / dwarfdroid surface.
+        // "dummy" is always compiled into SDL2 and does nothing (unlike "offscreen"
+        // which may not be compiled in the game's statically-linked SDL2 build).
+        Os.setenv("SDL_VIDEODRIVER", "dummy", true);
+        GameActivity.x11InputOnly = false;   // dummy SDL: input reaches the game via the ring
+        Os.setenv("SDL_AUDIODRIVER", "dummy", true);
+        // Suppress ALSA errors (no ALSA on Android)
+        Os.setenv("ALSA_CONFIG_PATH", "/dev/null", true);
+        // Audio goes through our libasound→AAudio shim; PulseAudio is never used. Tell box64 not to
+        // even try to load/wrap libpulse / libpulse-simple, so FMOD goes straight to ALSA instead of
+        // box64 logging a scary (but harmless) "Error initializing libpulse-simple" before falling back.
+        Os.setenv("BOX64_NOPULSE", "1", true);
+
+        // RimWorld 1.6 X11 runtime (spike, marker-driven like rd_batchmode): boot the
+        // in-process X server (ported from Winlator) and point the guest at it. The guest's
+        // glibc libX11 connects to the hardcoded "/tmp/.X11-unix/X0"; box64's connect()
+        // redirect maps that to DWARFDROID_X11_SOCKET_DIR. See memory rimworld_16_port.
+        boolean x11Test = new java.io.File(gameInstance.getGamePath(), "rd_x11_test").exists();
+        if (x11Test || new java.io.File(gameInstance.getGamePath(), "rd_x11").exists()) {
+            // Unity 2022 uses Vulkan directly on the X11 route. Do not let the legacy
+            // ZFA/GL renderer bind its own Kopper swapchain to the same ANativeWindow first.
+            // EXCEPTION — the rd_force_gles pivot: we WANT ZFA to bind its swapchain, because
+            // Unity 1.6 renders via GLX->ZFA (not direct Vulkan). So skip DIRECT_VULKAN then.
+            if (!forceGlesZfa) {
+                Os.setenv("DWARFDROID_DIRECT_VULKAN", "1", true);
+            } else {
+                Os.unsetenv("DWARFDROID_DIRECT_VULKAN");
+                android.util.Log.i("DwarfDroid", "GameLauncher: rd_force_gles -> DIRECT_VULKAN OFF, ZFA binds swapchain");
+            }
+            // Match the X screen to the actual Android buffer size (fallback 1280x720 if the
+            // surface isn't up yet) — Unity requests fullscreen at "desktop" size, and any
+            // mismatch with our -screen-width args causes an endless resize/swapchain loop.
+            // Wait here (COMMON launch path, not just autolaunch) until the surface size has
+            // been stable for 500 ms — surfaceChanged can fire twice at startup.
+            try {
+                int lw = 0, lh = 0; long stableSince = 0;
+                for (int i = 0; i < 100; ++i) {
+                    int w = lastSurfaceWidth, h = lastSurfaceHeight;
+                    if (w > 0 && w == lw && h == lh) {
+                        if (stableSince == 0) stableSince = System.currentTimeMillis();
+                        else if (System.currentTimeMillis() - stableSince >= 500) break;
+                    } else { lw = w; lh = h; stableSince = 0; }
+                    Thread.sleep(50);
+                }
+            } catch (InterruptedException ignored) {}
+            int xw = lastSurfaceWidth  > 0 ? lastSurfaceWidth  : 1280;
+            int xh = lastSurfaceHeight > 0 ? lastSurfaceHeight : 720;
+            String sock = com.dwarfdroid.xserver.XServerRunner.start(
+                    gameInstance.getGamePath(), xw, xh);
+            Os.setenv("DISPLAY", ":0", true);
+            Os.setenv("DWARFDROID_X11_SOCKET_DIR", new java.io.File(sock).getParent(), true);
+            // Unity 2022's STATIC SDL (no dynapi) must use its x11 video driver against OUR
+            // X server — override the unconditional "dummy" set above (dummy leaves SDL video
+            // uninitialised in 2022 → "Error getting num native displays" → crash on an empty
+            // displays array).
+            Os.setenv("SDL_VIDEODRIVER", "x11", true);
+            GameActivity.x11InputOnly = true;    // X carries mouse/keys; ring only for IME text
+            // Force SDL to use our root visual by id (bypasses XMatchVisualInfo, which was failing to
+            // match our depth-32 TrueColor visual → SDL added 0 displays → Unity crashed). See
+            // memory rimworld_16_port.
+            int visualId = com.dwarfdroid.xserver.XServerRunner.getRootVisualId();
+            Os.setenv("SDL_VIDEO_X11_VISUALID", "0x" + Integer.toHexString(visualId), true);
+            postLog("X server started: " + sock + " (visualid=0x" + Integer.toHexString(visualId) + ")");
+            if (x11Test) {
+                // M1 smoke test: run a guest x86_64 X client instead of the game. The marker
+                // file's first line names the binary in deps/linux-x86_64 (empty = xdpyinfo).
+                String tool = "xdpyinfo";
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(
+                        new java.io.File(gameInstance.getGamePath(), "rd_x11_test")))) {
+                    String line = r.readLine();
+                    if (line != null && !line.trim().isEmpty()) tool = line.trim();
+                } catch (Exception ignored) {}
+                String path = new java.io.File(
+                        AppStorage.requireSingleton().getLibsLinuxX86Path(), tool).getAbsolutePath();
+                Os.setenv("DWARFDROID_EXEC", path, true);
+                // Reference SDL clients must use the REAL (emulated Debian) libSDL2 from the
+                // instance dir, not our wrapped 1.5 stub — box64 force-wraps libSDL2 otherwise.
+                Os.setenv("BOX64_EMULATED_LIBS", "libSDL2-2.0.so.0:libdrm.so.2:libgbm.so.1"
+                        + ":libwayland-client.so.0:libwayland-cursor.so.0:libwayland-egl.so.1"
+                        + ":libdecor-0.so.0:libsamplerate.so.0:libxkbcommon.so.0:libxkbcommon-x11.so.0"
+                        + ":libpulse.so.0:libasound.so.2:libffi.so.8:libwayland-server.so.0:libexpat.so.1",
+                        true);  // NOT libpulse/asound/dbus — box64 can't wrap them on Android (no native)
+                Os.setenv("BOX64_LOG", "1", true);   // verbose: name the fatal needed-lib precisely
+                Os.setenv("BOX64_ALLOWMISSINGLIBS", "1", true);  // skip Android-absent libpulse etc.
+                Os.setenv("BOX64_NOPULSE", "0", true);   // let our x86_64 pulse STUB load (global default=1 dummies it)
+                postLog("X11 SMOKE TEST: exec " + path);
+            } else {
+                Os.unsetenv("DWARFDROID_EXEC");
+            }
+        } else {
+            Os.unsetenv("DWARFDROID_EXEC");
+            Os.unsetenv("DWARFDROID_DIRECT_VULKAN");
+        }
+
+        // ---- Prison Architect launch target ----
+        // The game is a plain non-PIE ET_EXEC (no engine .so), launched through the existing
+        // DWARFDROID_EXEC override so dwarfdroid.c stays untouched. Placed AFTER the X11 block:
+        // its smoke-test branch may point DWARFDROID_EXEC at a diagnostic tool instead, and the
+        // unsetenv branches above clear any stale override first — so null here means "the game".
+        if (Os.getenv("DWARFDROID_EXEC") == null) {
+            Os.setenv("DWARFDROID_EXEC",
+                    gameInstance.getGamePath() + "/" + C.files.GAME_BIN, true);
+            // SDL owns audio in this game (no FMOD); route it to the libasound→AAudio shim,
+            // overriding the unconditional "dummy" set earlier (RimWorld needed dummy because
+            // FMOD owned audio there — Prison Architect's launch script exports exactly this).
+            Os.setenv("SDL_AUDIODRIVER", "alsa", true);
+        }
+
+        postLog("Launching " + gameInstance.getName() + " [" + renderer.name() + "]...");
+        postLog("Path: " + gameInstance.getGamePath());
+
+        // Start reading logcat
+        startLogcatReader();
+
+        // Initialize the native window surface
+        initDwarfDroidWindow();
+        // Passing libraries x86_64 path before start
+        Os.setenv("BOX64_LD_LIBRARY_PATH", gameInstance.getLdLibraryPathForEmulation(), true);
+
+        if (USE_STANDALONE_EXEC) {
+            // EXEC PATH (Milestone 1): run box64+RimWorld as a FRESH exec'd process
+            // (clean address space, no fork, fresh binder → fixes GPU-after-fork).
+            // Surface/GPU presentation NOT wired yet — this sub-step (1b) only
+            // validates that RimWorld runs in the clean no-fork process and reaches
+            // renderer detection.  Log goes to <game>/dwarfdroid_game.log.
+            postLog("Launching via STANDALONE EXEC (no-fork process)...");
+            Log.i(TAG, "Launching via execStandaloneGame (no-fork)");
+            // 1.6/X11+Vulkan: multithreaded rendering REQUIRED — with -force-gfx-direct the
+            // render runs on the main thread, so during RimWorld's blocking LongEventHandler
+            // load no frame ever completes/presents and Unity's 2MB device-memory pool chunks
+            // are never recycled → "Vulkan - Out of memory" at ~3GB. The gfx thread presents
+            // between load steps like on desktop. 1.5 (SDL/GL path) keeps gfx-direct.
+            boolean rdX11 = new java.io.File(gameInstance.getGamePath(), "rd_x11").exists();
+            // NOTE: the DWARFDROID_NO_GFX_DIRECT switch does NOT belong here. This exec path is not the
+            // one 1.5 actually launches through — the args come from GameInstance.getArgs(), which is
+            // where the flag is really decided (and where the switch now lives). Putting it here once
+            // produced a build where the env var did nothing at all.
+            int code = execStandaloneGame(
+                    gameInstance.getGamePath(),
+                    gameInstance.getNativeLibraryPath(),
+                    rdX11 ? null : "-force-gfx-direct");
+            postLog("Standalone exec exited, code=" + code);
+            Log.i(TAG, "execStandaloneGame returned code=" + code);
+        } else {
+            // Legacy JNI in-process + fork path (known to crash at first GPU
+            // texture upload due to GPU-after-fork; kept for comparison).
+            startGame(
+                    gameInstance.getGamePath(),
+                    gameInstance.getNativeLibraryPath(),
+                    gameInstance.getArgs()
+            );
+        }
+
+        postLog("Game process ended.");
+        stopLogcatReader();
+    }
+
+    // Toggle: true = exec'd fresh-process path (bare process, no GPU framework —
+    // hit the bare-process GPU wall). false = JNI in-process path, which now
+    // auto-detects relocatable games (UnityPlayer.so → no fork, in-process) vs
+    // monolithic (fork). Use false for RimWorld 1.5+ (relocatable).
+    private static final boolean USE_STANDALONE_EXEC = false;
+
+    // ---- Logcat reader ------------------------------------------------------
+
+    private static void startLogcatReader() {
+        stopLogcatReader();
+        logcatReader = new LogcatReader(line -> postLog(line));
+        logcatReader.start();
+    }
+
+    private static void stopLogcatReader() {
+        if (logcatReader != null) {
+            logcatReader.stop();
+            logcatReader = null;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    public static native int initDwarfDroidWindow();
+    public static native void destroyDwarfDroidWindow();
+    // DwarfDroid 1.6/X11: remember the buffer size so the X server screen matches the surface —
+    // a mismatched screen (hardcoded 1280x720) made Unity loop resize→fullscreen→swapchain
+    // forever until lmkd killed the process (PSS grew to 8 GB). See memory rimworld_16_port.
+    public static volatile int lastSurfaceWidth = 0;
+    public static volatile int lastSurfaceHeight = 0;
+    /** Set by GameActivity when a fixed-resolution mode is active; printed in the launch header. */
+    public static volatile String lastFixedGeom = null;
+
+    public static int setSurfaceTracked(Surface surface, int width, int height) {
+        lastSurfaceWidth = width;
+        lastSurfaceHeight = height;
+        return setSurface(surface, width, height);
+    }
+
+    public static native int setSurface(Surface surface, int width, int height);
+    public static native void destroySurface();
+
+    /** Software-renderer (OSMesa + softpipe) smoke test: render a test frame on the CPU and
+     *  blit it to the current surface. Returns 0 on success. Requires a live surface
+     *  (call after setSurface). osmesaLibPath = absolute path to libOSMesa.so. */
+    public static native int nativeOsmesaSmokeTest(String osmesaLibPath);
+    static native void startGame(String gameDirPath, String libraryDirPath, String[] args);
+
+    /**
+     * Launch box64+RimWorld as a FRESH exec'd process (fork+execve in native).
+     * Returns the child's exit code. Blocks until the game process ends.
+     */
+    static native int execStandaloneGame(String gameDirPath, String libraryDirPath, String extraArg);
+}

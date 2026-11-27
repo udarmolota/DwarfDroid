@@ -1,0 +1,41 @@
+# DwarfDroid
+
+Work in progress: an unofficial Android launcher for Dwarf Fortress. It runs the game's own
+Linux x86_64 build (the Steam version) on ARM64 phones under box64.
+
+DwarfDroid ships no game files and distributes none: you bring your own copy. It is not developed
+by or affiliated with Bay 12 Games or Kitfox Games.
+
+## State
+
+Early. On the one phone it has been tried on (Galaxy S25 Ultra) the game starts, draws, takes
+touch and keyboard input, plays sound and exits back to the launcher. An instance is made from a
+zip of the game folder.
+
+The launcher itself is still [PriDroid](https://github.com/udarmolota/pridroid) 0.1.5 under a new
+name: most screens, texts, settings and on-screen controls were written for Prison Architect and
+have not been adapted yet. Only the launch path is Dwarf Fortress's own.
+
+## How it runs the game
+
+Dwarf Fortress's executable is linked at a fixed address that collides with the Java heap of an
+Android app process, so the game runs as a separate process (`libdwarfdroid_exec.so`):
+
+- box64 translates the game's x86_64 code;
+- the game draws with SDL's software renderer; box64 hands each finished frame to the app through
+  shared memory, and the app shows it;
+- touch, on-screen buttons and keys go the other way, as SDL events in the same shared memory;
+- the game's FMOD outputs through a small ALSA shim on top of AAudio.
+
+The game needs two x86_64 libraries that are not bundled yet, SDL2_image and libpng12; for now
+they go into the game folder.
+
+## Building
+
+Android Studio or `gradlew :app:assembleDebug`, NDK 27.0.12077973. `box64/` is a git submodule:
+the launcher's own box64 fork.
+
+## Licence
+
+GPL-3.0, see `LICENSE` and `NOTICE`. `NOTICE` is still PriDroid's, with the project name
+replaced.

@@ -1,0 +1,3 @@
+[submodule "box64"]
+	path = box64
+	url = https://github.com/udarmolota/dwarfdroid-box64.git
