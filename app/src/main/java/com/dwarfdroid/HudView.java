@@ -27,7 +27,7 @@ final class HudView extends View {
         density = getResources().getDisplayMetrics().density;
         float textSize = 11f * getResources().getDisplayMetrics().scaledDensity;
         fpsFill.setStyle(Paint.Style.FILL);
-        fpsFill.setColor(0xFFF49022);
+        fpsFill.setColor(0xFFF2874E);   // the accent orange of the dark theme (values-night/colors.xml)
         fpsFill.setTextSize(textSize);
         fpsFill.setTypeface(Typeface.MONOSPACE);
         fpsOutline.setStyle(Paint.Style.STROKE);

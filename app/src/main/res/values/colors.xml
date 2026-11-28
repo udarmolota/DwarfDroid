@@ -1,42 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Prison Architect header palette: orange interaction accent + blueprint blues. -->
-    <color name="rd_primary">#F49022</color>
-    <color name="rd_primary_dark">#4F3028</color>
-    <color name="rd_on_primary">#191D22</color>
-    <color name="rd_primary_container">#F69F35</color>
-    <color name="rd_on_primary_container">#191D22</color>
-    <color name="rd_secondary">#0077A1</color>
+    <!-- DwarfDroid brand, from Dwarf Fortress's Steam header (DF/header.jpg). Primary = the dark
+         green of the art (#203E18 background, #3B4230 letters of "DWARF"), here a step lighter so
+         white text reads on it. Accent = the orange of "FORTRESS" (#CD581C / #B1370F), a step
+         deeper for white text. Tertiary = the gold of the torch light. Neutrals = green-tinted. -->
+    <color name="rd_primary">#3B5A2B</color>
+    <color name="rd_primary_dark">#2A4220</color>
+    <color name="rd_on_primary">#FFFFFF</color>
+    <color name="rd_primary_container">#CFE6BE</color>
+    <color name="rd_on_primary_container">#0E2105</color>
+    <color name="rd_secondary">#B94A15</color>
 
-    <!-- Material 3 light scheme — pale blueprint surfaces, no inherited green/grey cast. -->
-    <color name="md_theme_secondary">#0077A1</color>
+    <!-- Material 3 light scheme on the same families. -->
+    <color name="md_theme_secondary">#B94A15</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#CBEAF3</color>
-    <color name="md_theme_onSecondaryContainer">#00273E</color>
-    <color name="md_theme_tertiary">#00486C</color>
+    <color name="md_theme_secondaryContainer">#FFDBCB</color>
+    <color name="md_theme_onSecondaryContainer">#3A0F00</color>
+    <color name="md_theme_tertiary">#76601C</color>
     <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#B9DCE8</color>
-    <color name="md_theme_onTertiaryContainer">#00273E</color>
+    <color name="md_theme_tertiaryContainer">#FFE08F</color>
+    <color name="md_theme_onTertiaryContainer">#251A00</color>
     <color name="md_theme_error">#BA1A1A</color>
     <color name="md_theme_onError">#FFFFFF</color>
     <color name="md_theme_errorContainer">#FFDAD6</color>
     <color name="md_theme_onErrorContainer">#410002</color>
-    <color name="md_theme_background">#EEF7FA</color>
-    <color name="md_theme_onBackground">#00273E</color>
-    <color name="md_theme_surface">#F7FBFC</color>
-    <color name="md_theme_onSurface">#00273E</color>
-    <color name="md_theme_surfaceVariant">#D9EDF3</color>
-    <color name="md_theme_onSurfaceVariant">#00486C</color>
-    <color name="md_theme_outline">#0077A1</color>
-    <color name="md_theme_outlineVariant">#9ACAD9</color>
-    <color name="md_theme_inverseSurface">#032E49</color>
-    <color name="md_theme_inverseOnSurface">#F2F2E6</color>
-    <color name="md_theme_inversePrimary">#F69F35</color>
-    <color name="md_theme_surfaceDim">#D8EAF0</color>
-    <color name="md_theme_surfaceBright">#FFFFFF</color>
+    <color name="md_theme_background">#F4F6EE</color>
+    <color name="md_theme_onBackground">#1A1E16</color>
+    <color name="md_theme_surface">#F4F6EE</color>
+    <color name="md_theme_onSurface">#1A1E16</color>
+    <color name="md_theme_surfaceVariant">#DDE5D3</color>
+    <color name="md_theme_onSurfaceVariant">#434B3C</color>
+    <color name="md_theme_outline">#737B6B</color>
+    <color name="md_theme_outlineVariant">#C2CAB8</color>
+    <color name="md_theme_inverseSurface">#2F332B</color>
+    <color name="md_theme_inverseOnSurface">#F1F2E9</color>
+    <color name="md_theme_inversePrimary">#A3C98A</color>
+    <color name="md_theme_surfaceDim">#D9DBD2</color>
+    <color name="md_theme_surfaceBright">#F9FAF2</color>
     <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_surfaceContainerLow">#F1F8FA</color>
-    <color name="md_theme_surfaceContainer">#E9F4F7</color>
-    <color name="md_theme_surfaceContainerHigh">#E0EFF4</color>
-    <color name="md_theme_surfaceContainerHighest">#D7EAF0</color>
+    <color name="md_theme_surfaceContainerLow">#EEF1E7</color>
+    <color name="md_theme_surfaceContainer">#E8ECE0</color>
+    <color name="md_theme_surfaceContainerHigh">#E2E6DA</color>
+    <color name="md_theme_surfaceContainerHighest">#DCE0D5</color>
+
+    <!-- The home screen icon's background (ic_launcher_background.xml). Not in values-night on
+         purpose: the icon keeps the dark green whatever the theme. -->
+    <color name="dd_icon_background">#3B5A2B</color>
 </resources>
