@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DwarfDroid</string>
-    <string name="loading_title">Starting Prison Architect</string>
+    <string name="loading_title">Starting Dwarf Fortress</string>
     <string name="loading_runtime">Preparing the Linux runtime…</string>
     <string name="loading_graphics">Starting graphics…</string>
-    <string name="loading_game_data">Loading game data (main.dat)…</string>
-    <string name="loading_sounds">Loading sounds…</string>
-    <string name="loading_interface">Preparing the interface…</string>
-    <string name="loading_world">Preparing the prison…</string>
+    <string name="loading_sounds">Starting sound…</string>
     <string name="loading_elapsed">Elapsed %1$s · the first launch can take longer</string>
-    <string name="loading_slow">Still loading — large game archives take time on Android…</string>
+    <string name="loading_slow">Still loading — under emulation the game can take a few minutes to start on slower phones…</string>
     <string name="loading_failed">The game stopped before its first frame. Press Back to return.</string>
     <string name="launch">Launch</string>
     <string name="stop">Stop</string>
@@ -104,7 +101,7 @@ In the cloud: %2$s
     <string name="render_res_fixed_169">Black margins 1280×720 — fastest</string>
     <string name="render_res_fullscreen">fullscreen</string>
     <string name="render_res_black_margins">black margins</string>
-    <string name="render_res_hint" formatted="false">Lower fullscreen resolutions enlarge Prison Architect’s desktop UI and reduce GPU load without adding borders. Try 60% first, or 50% if the interface is still too small. The separate 1280×720 option uses black margins.</string>
+    <string name="render_res_hint" formatted="false">The frame Dwarf Fortress draws. It is shown in a 16:9 box with black margins.</string>
     <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
     <string name="driver_auto_set_title">Recommended driver set</string>
     <string name="driver_auto_set">Detected GPU: %1$s.\n\nThe recommended Vulkan driver was set for this instance: %2$s.\n\nIf you get a black screen or artifacts, change it in the instance settings (the gear icon on the instance card).</string>
@@ -246,7 +243,7 @@ In the cloud: %2$s
 
     <!-- Gamepad button remapper -->
     <string name="uiscale_label">Interface scale</string>
-    <string name="uiscale_hint">Enlarges Prison Architect’s own interface and fonts — the game has no such setting of its own. It pairs with the render resolution: raise both by the same factor and the interface stays the same size on screen, only sharper.</string>
+    <string name="uiscale_hint">Enlarges the game\u2019s interface and letters. Written into the game\u2019s own settings before each start, so it replaces the interface size set in the game\u2019s menu. At 1280×720 the game has these three sizes.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL over GLES — for Mali and other non-Adreno GPUs)</string>
     <!-- GOG download -->
     <string name="nav_gog_login">Sign in to GOG</string>

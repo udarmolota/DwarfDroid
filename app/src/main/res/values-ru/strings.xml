@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="loading_title">Запуск Prison Architect</string>
+    <string name="loading_title">Запуск Dwarf Fortress</string>
     <string name="loading_runtime">Подготовка Linux-среды…</string>
     <string name="loading_graphics">Запуск графики…</string>
-    <string name="loading_game_data">Загрузка данных игры (main.dat)…</string>
-    <string name="loading_sounds">Загрузка звуков…</string>
-    <string name="loading_interface">Подготовка интерфейса…</string>
-    <string name="loading_world">Подготовка тюрьмы…</string>
+    <string name="loading_sounds">Запуск звука…</string>
     <string name="loading_elapsed">Прошло %1$s · первый запуск может занять больше времени</string>
-    <string name="loading_slow">Загрузка продолжается — большие архивы игры на Android требуют времени…</string>
+    <string name="loading_slow">Загрузка продолжается — под эмуляцией игра на медленных телефонах может запускаться несколько минут…</string>
     <string name="loading_failed">Игра завершилась до первого кадра. Нажмите «Назад», чтобы вернуться.</string>
     <string name="launch">Запуск</string>
     <string name="stop">Стоп</string>
@@ -103,7 +100,7 @@
     <string name="render_res_fixed_169">С чёрными полями 1280×720 — самый быстрый режим</string>
     <string name="render_res_fullscreen">весь экран</string>
     <string name="render_res_black_margins">чёрные поля</string>
-    <string name="render_res_hint">Более низкое разрешение уменьшает нагрузку на GPU и увеличивает интерфейс. Нативное — самое чёткое; 1280×720 с полями — режим совместимости для слабых телефонов. Применяется при следующем запуске.</string>
+    <string name="render_res_hint">Кадр, который рисует Dwarf Fortress. Он показывается в поле 16:9 с чёрными полями по бокам.</string>
     <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
     <string name="driver_auto_set_title">Драйвер выставлен</string>
     <string name="driver_auto_set">Обнаружен GPU: %1$s.\n\nДля этого инстанса выставлен рекомендуемый Vulkan-драйвер: %2$s.\n\nЕсли получите чёрный экран или артефакты — смените его в настройках инстанса (шестерёнка на карточке).</string>
@@ -230,7 +227,7 @@
 
     <!-- Gamepad button remapper -->
     <string name="uiscale_label">Масштаб интерфейса</string>
-    <string name="uiscale_hint">Увеличивает собственный интерфейс и шрифты Prison Architect — у самой игры такой настройки нет. Работает в паре с разрешением рендера: поднимите оба во столько же раз — интерфейс останется того же размера, но станет чётче.</string>
+    <string name="uiscale_hint">Увеличивает интерфейс и буквы игры. Лаунчер записывает это в настройки самой игры перед каждым запуском, поэтому размер интерфейса из меню игры заменяется. При кадре 1280×720 у игры есть только эти три размера.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL через GLES — для Mali и других не-Adreno)</string>
     <!-- GOG download -->
     <string name="nav_gog_login">Войти в GOG</string>

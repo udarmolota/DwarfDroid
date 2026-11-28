@@ -336,6 +336,8 @@ public class GameLauncher {
                 "launcher: " + BuildConfig.VERSION_NAME + " | Dwarf Fortress | separate process"
                         + " | SDL software renderer | box64 defaults + FASTROUND=2", true);
 
+        applyDwarfFortressPrefs(gameInstance);
+
         postLog("Launching " + gameInstance.getName() + " [Dwarf Fortress, separate process]...");
         postLog("Path: " + game);
         Log.i(TAG, "Launching Dwarf Fortress instance: " + gameInstance.getName() + " at " + game);
@@ -348,6 +350,75 @@ public class GameLauncher {
         stopLogcatReader();
         Runnable ended = gameEndedCallback;
         if (ended != null) ended.run();
+    }
+
+    /**
+     * Writes the launcher's interface size and drawing limit into the settings file Dwarf Fortress
+     * reads: prefs/init.txt in the game folder when the game is in portable mode (prefs/portable.txt
+     * in the game folder or the user folder), else in the user folder under XDG_DATA_HOME. The game
+     * reads data/init/init_default.txt first and that file after it (g_src/init.cpp), one
+     * [TOKEN:VALUE] per line, so only these lines are changed or added; a missing file gets just
+     * them. What the player sets for these in the game's own menu is replaced at every start.
+     *
+     * Interface size: with [INTERFACE_SCALING_TO_DESIRED_GRID:NO] the game scales its font cell by
+     * [INTERFACE_SCALING_PERCENTAGE]. At the 1280x720 frame 100 gives the cell 8x12, 120 gives 9x13
+     * and 125 gives 10x15; more is refused by the game's minimum grid (114x46). The launcher's
+     * 100 / 112 / 125 (what the player sees) map to 100 / 120 / 125. Drawing limit: [G_FPS_CAP],
+     * which the game needs above 0, so the launcher's "no limit" (0) leaves it as it is.
+     */
+    private static void applyDwarfFortressPrefs(GameInstance gameInstance) {
+        final String game = gameInstance.getGamePath();
+        final File user = new File(game, ".local/share/Bay 12 Games/Dwarf Fortress");
+        final boolean portable = new File(game, "prefs/portable.txt").isFile()
+                || new File(user, "prefs/portable.txt").isFile();
+        final File prefs = new File(portable ? new File(game) : user, "prefs/init.txt");
+
+        InstanceSettings s = gameInstance.settings();
+        int ui = s.getUiScalePercent();
+        int gamePct = ui >= 125 ? 125 : (ui > 100 ? 120 : 100);
+        java.util.LinkedHashMap<String, String> want = new java.util.LinkedHashMap<>();
+        want.put("INTERFACE_SCALING_TO_DESIRED_GRID", "NO");
+        want.put("INTERFACE_SCALING_PERCENTAGE", String.valueOf(gamePct));
+        int cap = s.getFpsCap();
+        if (cap > 0) want.put("G_FPS_CAP", String.valueOf(cap));
+
+        try {
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            if (prefs.isFile()) {
+                // The game's files are 8-bit text: read and write them byte for byte.
+                String text = new String(java.nio.file.Files.readAllBytes(prefs.toPath()),
+                        java.nio.charset.StandardCharsets.ISO_8859_1);
+                java.util.Collections.addAll(lines, text.split("\n", -1));
+                if (!lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) lines.remove(lines.size() - 1);
+            }
+            java.util.Set<String> done = new java.util.HashSet<>();
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                for (java.util.Map.Entry<String, String> e : want.entrySet()) {
+                    if (line.startsWith("[" + e.getKey() + ":")) {
+                        String cr = line.endsWith("\r") ? "\r" : "";
+                        lines.set(i, "[" + e.getKey() + ":" + e.getValue() + "]" + cr);
+                        done.add(e.getKey());
+                    }
+                }
+            }
+            for (java.util.Map.Entry<String, String> e : want.entrySet())
+                if (!done.contains(e.getKey())) lines.add("[" + e.getKey() + ":" + e.getValue() + "]");
+
+            File dir = prefs.getParentFile();
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("cannot create " + dir);
+            File tmp = new File(dir, "init.txt.dwarfdroid");
+            StringBuilder out = new StringBuilder();
+            for (String line : lines) out.append(line).append('\n');
+            java.nio.file.Files.write(tmp.toPath(), out.toString().getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+            java.nio.file.Files.move(tmp.toPath(), prefs.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            postLog("Game settings: interface " + gamePct + "%, drawing limit "
+                    + (cap > 0 ? String.valueOf(cap) : "the game's own") + " -> " + prefs);
+        } catch (Exception e) {
+            Log.w(TAG, "Could not write the game's settings " + prefs, e);
+            postLog("Game settings not written (" + e.getMessage() + "); the game uses its own");
+        }
     }
 
     /**

@@ -11,7 +11,10 @@
     android:padding="12dp">
 
     <!-- ============================ VIDEO (renderer + driver) ============================ -->
+    <!-- Hidden: Dwarf Fortress draws with SDL's software renderer on the CPU, so neither the
+         renderer nor the Vulkan driver reaches it. The views stay for SettingsFragment. -->
     <com.google.android.material.card.MaterialCardView
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
@@ -358,6 +361,7 @@
                 android:id="@+id/rb_fps_off"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:text="@string/fps_cap_off" />
         </RadioGroup>
       </LinearLayout>
@@ -422,7 +426,10 @@
          there's no toggle and no on-device pack generation to expose. -->
 
     <!-- ============================ ADVANCED ============================ -->
+    <!-- Hidden: the Dwarf Fortress launch reads none of these (debug mode, environment variables,
+         compatibility mode; the rest was hidden already). The views stay for SettingsFragment. -->
     <com.google.android.material.card.MaterialCardView
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"

@@ -97,7 +97,7 @@ Na nuvem: %2$s
     <string name="render_res_fixed_169">Bordas pretas 1280×720 — a mais rápida</string>
     <string name="render_res_fullscreen">tela cheia</string>
     <string name="render_res_black_margins">bordas pretas</string>
-    <string name="render_res_hint">Menor = mais FPS em GPUs fracas e interface maior. Nativa = mais nítida.</string>
+    <string name="render_res_hint">O quadro que o Dwarf Fortress desenha. É mostrado numa caixa 16:9 com bordas pretas.</string>
     <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
     <string name="driver_auto_set_title">Driver recomendado aplicado</string>
     <string name="driver_auto_set">GPU detectada: %1$s.\n\nO driver Vulkan recomendado foi aplicado a esta instância: %2$s.\n\nSe aparecer tela preta ou artefatos, troque nas configurações da instância (o ícone de engrenagem no cartão dela).</string>
@@ -222,7 +222,7 @@ Na nuvem: %2$s
 
     <!-- Gamepad button remapper -->
     <string name="uiscale_label">Escala da interface</string>
-    <string name="uiscale_hint">Aumenta a interface e as fontes do próprio Prison Architect — o jogo não tem essa opção. Funciona junto com a resolução de renderização: aumente as duas na mesma proporção e a interface mantém o tamanho, apenas mais nítida.</string>
+    <string name="uiscale_hint">Aumenta a interface e as letras do jogo. O launcher grava isso nas configurações do próprio jogo antes de cada início, então substitui o tamanho escolhido no menu do jogo. Em 1280×720 o jogo só tem estes três tamanhos.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL sobre GLES — para Mali e outras GPUs que não sejam Adreno)</string>
     <!-- GOG download -->
     <string name="nav_gog_login">Entrar na GOG</string>

@@ -343,62 +343,25 @@ public class SettingsFragment extends Fragment {
 
         // The on-screen controls editor is in the launcher's left menu (it asks for the instance).
 
-        // --- Render resolution (Video card): full-screen buffers keep the phone's aspect ratio and
-        // are scaled to the whole display. DwarfDroid intentionally offers <720-line modes: unlike
-        // RimWorld, PA's problem on phones is a desktop UI that stays too small at the inherited
-        // 720-line floor. Lower = larger UI and less GPU work, with no black margins.
-        // Applied at the next launch.
+        // --- Render resolution: Dwarf Fortress always draws the launcher's one frame,
+        // GameLauncher.DF_FRAME_W x DF_FRAME_H, shown in the 16:9 box (GameActivity). One entry,
+        // nothing to choose.
         android.widget.RadioGroup rgRes = view.findViewById(R.id.rg_render_res);
-        android.graphics.Rect bounds =
-                requireActivity().getWindowManager().getCurrentWindowMetrics().getBounds();
-        final int sLong  = Math.max(bounds.width(), bounds.height());   // landscape width
-        final int sShort = Math.min(bounds.width(), bounds.height());   // landscape height = native render height
-        final int curPct = inst.getRenderScalePercent();
-        java.util.LinkedHashSet<Integer> pctSet = new java.util.LinkedHashSet<>();
-        // Keep the exact stored value visible, plus stable PA presets. On a 2340x1080 phone these
-        // are 2340x1080, 1755x810, 1404x648, 1170x540 and 936x432 respectively.
-        pctSet.add(40); pctSet.add(50); pctSet.add(60); pctSet.add(75); pctSet.add(100); pctSet.add(curPct);
-        final java.util.List<Integer> pcts = new java.util.ArrayList<>(pctSet);
-        java.util.Collections.sort(pcts);   // ascending; displayed native (high) → floor (low)
-
-        final boolean curFixed = inst.getFixedResMode() != com.dwarfdroid.InstanceSettings.FIXED_NONE;
-
-        final int FIXED_TAG = -1;   // sentinel tag = the fixed 1280x720 letterboxed radio (not a percent)
-        for (int i = pcts.size() - 1; i >= 0; i--) {   // native first, down to the floor
-            int p = pcts.get(i);
-            int W = Math.round(sLong * p / 100f), H = Math.round(sShort * p / 100f);
-            android.widget.RadioButton rb = new android.widget.RadioButton(requireContext());
-            rb.setId(View.generateViewId());
-            rb.setText(W + "×" + H + " (" + getString(R.string.render_res_fullscreen) + ")");
-            rb.setTag(p);
-            rgRes.addView(rb);
-            if (!curFixed && p == curPct) rb.setChecked(true);
-        }
         android.widget.RadioButton rbFixed = new android.widget.RadioButton(requireContext());
         rbFixed.setId(View.generateViewId());
-        rbFixed.setText("1280×720 (" + getString(R.string.render_res_black_margins) + ")");
-        rbFixed.setTag(FIXED_TAG);
+        rbFixed.setText(com.dwarfdroid.GameLauncher.DF_FRAME_W + "×" + com.dwarfdroid.GameLauncher.DF_FRAME_H
+                + " (16:9, " + getString(R.string.render_res_black_margins) + ")");
         rgRes.addView(rbFixed);
-        if (curFixed) rbFixed.setChecked(true);
+        rbFixed.setChecked(true);
 
-        rgRes.setOnCheckedChangeListener((group, checkedId) -> {   // set after the initial checks → no spurious writes
-            View rb = group.findViewById(checkedId);
-            if (rb == null || rb.getTag() == null) return;
-            int tag = (Integer) rb.getTag();
-            if (tag == FIXED_TAG) {
-                inst.setFixedResMode(com.dwarfdroid.InstanceSettings.FIXED_720_16_9);
-            } else {
-                inst.setFixedResMode(com.dwarfdroid.InstanceSettings.FIXED_NONE);
-                inst.setRenderScalePercent(tag);   // while fixed mode is off, GameActivity uses this %
-            }
-        });
-
-        // Interface scale: writes Prison Architect's own UiScale preference (see InstanceSettings).
-        // Presets are whole quarters; 1.5 was the value that made the UI comfortable on an 8.8"
-        // tablet at 1280x800, so the list brackets that generously in both directions.
+        // Interface scale: Dwarf Fortress's own interface size, written into the game's settings
+        // file before each start (GameLauncher.applyDwarfFortressPrefs). At the 1280x720 frame the
+        // game has three sizes: these, as the player sees them (the font cell 8x12, 9x13, 10x15).
         android.widget.RadioGroup rgUiScale = view.findViewById(R.id.rg_uiscale);
-        final int[] uiScalePcts = {100, 125, 150, 175, 200};
-        final int curUiScale = inst.getUiScalePercent();
+        final int[] uiScalePcts = {100, 112, 125};
+        final int storedUiScale = inst.getUiScalePercent();
+        // A value stored by an older build (100-200 in quarters) shows as the step it gives.
+        final int curUiScale = storedUiScale >= 125 ? 125 : (storedUiScale > 100 ? 112 : 100);
         for (int pct : uiScalePcts) {
             android.widget.RadioButton rb = new android.widget.RadioButton(requireContext());
             rb.setId(View.generateViewId());
@@ -428,7 +391,9 @@ public class SettingsFragment extends Fragment {
             inst.setTexTier(tier);
         });
 
-        // FPS cap: 30 / 60 / 120 / No limit (0 = off). Takes effect on next launch.
+        // FPS cap: 30 / 60 / 120, written into the game's own drawing limit ([G_FPS_CAP]) before
+        // each start (GameLauncher.applyDwarfFortressPrefs). "No limit" is hidden: the game needs
+        // a limit above 0. A stored 0 leaves the game's own value alone.
         android.widget.RadioGroup rgFps = view.findViewById(R.id.rg_fps_cap);
         int curCap = inst.getFpsCap();
         if (curCap == 30)      rgFps.check(R.id.rb_fps_30);

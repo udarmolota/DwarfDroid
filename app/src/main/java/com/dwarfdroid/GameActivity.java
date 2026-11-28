@@ -553,7 +553,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
      *  SurfaceView and the controls, regardless of the selected render scale or letterbox mode. */
     private android.view.View createLoadingOverlay() {
         android.widget.FrameLayout overlay = new android.widget.FrameLayout(this);
-        overlay.setBackgroundColor(0xFF032E49);   // blueprint dark blue from the PA header palette
+        overlay.setBackgroundColor(0xFF11150D);   // the dark theme's background (values-night/colors.xml)
         overlay.setClickable(true);               // do not send half-loaded clicks into the game
         overlay.setFocusable(true);
 
@@ -584,7 +584,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
 
         android.widget.ProgressBar spinner = new android.widget.ProgressBar(this);
         spinner.setIndeterminate(true);
-        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFFF49022));
+        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFFF2874E));   // accent orange
         android.widget.LinearLayout.LayoutParams spinnerLp = new android.widget.LinearLayout.LayoutParams(
                 loadingDp(36), loadingDp(36));
         spinnerLp.bottomMargin = loadingDp(12);
@@ -601,7 +601,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         column.addView(loadingStatus, statusLp);
 
         loadingElapsed = new android.widget.TextView(this);
-        loadingElapsed.setTextColor(0xFFB9DCE8);
+        loadingElapsed.setTextColor(0xFFC2CAB8);   // the dark theme's onSurfaceVariant
         loadingElapsed.setTextSize(13);
         loadingElapsed.setGravity(android.view.Gravity.CENTER);
         column.addView(loadingElapsed, new android.widget.LinearLayout.LayoutParams(
@@ -622,8 +622,9 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         loadingStatus.setText(textRes);
     }
 
-    /** Guest stdout is already bridged to logcat by dwarfdroid.c. Use only stable PA milestones; the
-     *  user sees honest stages rather than a guessed percentage. Called from the log-reader thread. */
+    /** Guest stdout is already bridged to logcat by dwarfdroid.c. Only lines Dwarf Fortress's start
+     *  always writes are used, so the user sees honest stages rather than a guessed percentage; the
+     *  first frame ends the overlay (loadingTick). Called from the log-reader thread. */
     private void onLoadingLogLine(String line) {
         if (line == null || loadingComplete) return;
         final String s = line.toLowerCase(java.util.Locale.ROOT);
@@ -633,18 +634,11 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                     loadingFailed = true;
                     if (loadingStatus != null) loadingStatus.setText(R.string.loading_failed);
                 }
-            } else if (s.contains("world initialised") || s.contains("==  new map")) {
-                setLoadingStage(6, R.string.loading_world);
-            } else if (s.contains("fonts loaded") || s.contains("loading page 0 of bitmap font")) {
-                setLoadingStage(5, R.string.loading_interface);
-            } else if (s.contains("parsing archive sounds.dat") || s.contains("soundssystem started")) {
-                setLoadingStage(4, R.string.loading_sounds);
-            } else if (s.contains("parsing archive main.dat")) {
-                setLoadingStage(3, R.string.loading_game_data);
-            } else if (s.contains("opening window") || s.contains("opengl version")
-                    || s.contains("glxmakecurrent")) {
-                setLoadingStage(2, R.string.loading_graphics);
-            } else if (s.contains("launching prison") || s.contains("launching via")) {
+            } else if (s.contains("new window size")) {          // the game's window is made
+                setLoadingStage(3, R.string.loading_graphics);
+            } else if (s.contains("snd_pcm_open")) {             // FMOD opens the sound device
+                setLoadingStage(2, R.string.loading_sounds);
+            } else if (s.contains("launching ") || s.contains("executing (dwarfdroid_exec")) {
                 setLoadingStage(1, R.string.loading_runtime);
             }
         });

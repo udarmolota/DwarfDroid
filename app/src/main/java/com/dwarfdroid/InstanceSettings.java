@@ -168,12 +168,10 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "tex_tier", tier).apply();
     }
 
-    // --- Prison Architect interface scale.
-    // The game multiplies every UI dimension by its own UiScale preference (Interface::UiScale),
-    // but ships no control for it, so a desktop-sized interface stays desktop-sized on a phone.
-    // Stored here as a percent; GameLauncher writes it into preferences.txt before the game boots.
-    // It pairs with the render resolution: raising both by the same factor keeps the interface the
-    // same apparent size while rendering it that many times sharper.
+    // --- Interface scale, as a percent. For Dwarf Fortress the settings screen offers 100 / 112 /
+    // 125 and GameLauncher.applyDwarfFortressPrefs writes it into the game's own settings file
+    // before each start. (Prison Architect's launch path, still in GameLauncher, wrote it into that
+    // game's UiScale preference.)
     public static final int UI_SCALE_MIN = 100, UI_SCALE_MAX = 200;
 
     public int getUiScalePercent() {
