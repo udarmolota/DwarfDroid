@@ -22,6 +22,22 @@ public class WasdStickControlElement extends AbstractControlElement {
     private static final float DEADZONE = 0.20f;
     private static final float THRESH   = 0.35f;
 
+    // Speed. The stick taps W/A/S/D itself instead of holding them: Dwarf Fortress moves the view
+    // a tile per press, and a held key repeats at the game's own pace (a tile every 150 ms, then
+    // faster and faster up to 8 times after about 1.5 s), whatever the push. Each axis taps at a
+    // rate from how far it is pushed: MIN_RATE just past THRESH, MAX_RATE at the rim, both times
+    // sensitivity / DEFAULT_SENSITIVITY (the editor shows 2.0 as 100%, on a 25-200% slider).
+    private static final float MIN_RATE = 2f;    // taps per second just past the threshold, at 100%
+    private static final float MAX_RATE = 15f;   // taps per second at full push, at 100%
+    private static final long TAP_MS = 20;       // how long one tap holds its key
+    private static final long TICK_MS = 16;
+    private float sensitivity;
+    private float axisX, axisY;                  // the push, -1..1, 0 inside the dead zone
+    private float phaseX, phaseY;                // taps owed on each axis
+    private long lastTickMs;
+    private boolean ticking;
+    private final Runnable tick = this::onTick;
+
     // Floating joystick: while a finger holds the stick away from where the layout puts it, the
     // drawable sits under that finger and the layout position is remembered here. Everything the
     // editor and the saved layout see (describe, getCenterX/Y) keeps reporting the home position.
@@ -39,6 +55,15 @@ public class WasdStickControlElement extends AbstractControlElement {
 
         this.drawable = new WasdStickDrawable(parentView, desc);
         this.style = ControlElementDescription.stickStyle(desc.style);
+        this.sensitivity = desc.sensitivity > 0f ? desc.sensitivity : ControlElementDescription.DEFAULT_SENSITIVITY;
+    }
+
+    public void setSensitivity(float s) {
+        this.sensitivity = clamp(s, ControlElementDescription.MIN_SENSITIVITY, ControlElementDescription.MAX_SENSITIVITY);
+    }
+
+    public float getSensitivity() {
+        return sensitivity;
     }
 
     @Override
@@ -51,17 +76,93 @@ public class WasdStickControlElement extends AbstractControlElement {
         InputSink.sendKeyboard(glfwKey, down);
     }
 
-    private void updateWasdFromStick(float x, float y) {
-        // y is negative upwards
-        boolean w = (y < -THRESH);
-        boolean s = (y >  THRESH);
-        boolean a = (x < -THRESH);
-        boolean d = (x >  THRESH);
+    /** Taps per second for a push of v (-1..1) on one axis; 0 below the threshold. */
+    private float rate(float v) {
+        float a = Math.abs(v);
+        if (a < THRESH) return 0f;
+        float eff = Math.min(1f, (a - THRESH) / (1f - THRESH));
+        return (sensitivity / ControlElementDescription.DEFAULT_SENSITIVITY)
+                * (MIN_RATE + (MAX_RATE - MIN_RATE) * eff);
+    }
 
-        if (w != wDown) { setKey(GLFWBinding.KEY_W.code, w); wDown = w; }
-        if (s != sDown) { setKey(GLFWBinding.KEY_S.code, s); sDown = s; }
-        if (a != aDown) { setKey(GLFWBinding.KEY_A.code, a); aDown = a; }
-        if (d != dDown) { setKey(GLFWBinding.KEY_D.code, d); dDown = d; }
+    private void updateWasdFromStick(float x, float y) {
+        // y is negative upwards. An axis that starts moving, or turns round, taps at once; after
+        // that the tick keeps the pace.
+        if (rate(x) > 0f && (rate(axisX) == 0f || Math.signum(x) != Math.signum(axisX))) phaseX = 1f;
+        if (rate(y) > 0f && (rate(axisY) == 0f || Math.signum(y) != Math.signum(axisY))) phaseY = 1f;
+        axisX = x;
+        axisY = y;
+        if (rate(x) == 0f) phaseX = 0f;
+        if (rate(y) == 0f) phaseY = 0f;
+        if (phaseX >= 1f || phaseY >= 1f) {
+            lastTickMs = android.os.SystemClock.uptimeMillis();
+            fire();
+        }
+        if (!ticking && (rate(x) > 0f || rate(y) > 0f)) {
+            ticking = true;
+            lastTickMs = android.os.SystemClock.uptimeMillis();
+            parentView.postDelayed(tick, TICK_MS);
+        }
+    }
+
+    private void onTick() {
+        if (!ticking) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        float dt = Math.min(0.1f, (now - lastTickMs) / 1000f);
+        lastTickMs = now;
+        float rx = rate(axisX), ry = rate(axisY);
+        if (rx == 0f && ry == 0f) { ticking = false; return; }
+        phaseX = rx > 0f ? Math.min(1f, phaseX + rx * dt) : 0f;
+        phaseY = ry > 0f ? Math.min(1f, phaseY + ry * dt) : 0f;
+        fire();
+        parentView.postDelayed(tick, TICK_MS);
+    }
+
+    /** Taps the key of each axis that owes a tap. */
+    private void fire() {
+        if (phaseX >= 1f) { phaseX -= 1f; tap(axisX < 0 ? GLFWBinding.KEY_A.code : GLFWBinding.KEY_D.code); }
+        if (phaseY >= 1f) { phaseY -= 1f; tap(axisY < 0 ? GLFWBinding.KEY_W.code : GLFWBinding.KEY_S.code); }
+    }
+
+    /** One press of a key, released TAP_MS later. A tap of a key still down releases it first. */
+    private void tap(int glfwKey) {
+        if (isDown(glfwKey)) release(glfwKey);
+        setDown(glfwKey, true);
+        setKey(glfwKey, true);
+        parentView.postDelayed(releaseOf(glfwKey), TAP_MS);
+    }
+
+    private final Runnable releaseW = () -> release(GLFWBinding.KEY_W.code);
+    private final Runnable releaseA = () -> release(GLFWBinding.KEY_A.code);
+    private final Runnable releaseS = () -> release(GLFWBinding.KEY_S.code);
+    private final Runnable releaseD = () -> release(GLFWBinding.KEY_D.code);
+
+    private Runnable releaseOf(int glfwKey) {
+        if (glfwKey == GLFWBinding.KEY_W.code) return releaseW;
+        if (glfwKey == GLFWBinding.KEY_A.code) return releaseA;
+        if (glfwKey == GLFWBinding.KEY_S.code) return releaseS;
+        return releaseD;
+    }
+
+    private void release(int glfwKey) {
+        parentView.removeCallbacks(releaseOf(glfwKey));
+        if (!isDown(glfwKey)) return;
+        setDown(glfwKey, false);
+        setKey(glfwKey, false);
+    }
+
+    private boolean isDown(int glfwKey) {
+        if (glfwKey == GLFWBinding.KEY_W.code) return wDown;
+        if (glfwKey == GLFWBinding.KEY_A.code) return aDown;
+        if (glfwKey == GLFWBinding.KEY_S.code) return sDown;
+        return dDown;
+    }
+
+    private void setDown(int glfwKey, boolean down) {
+        if (glfwKey == GLFWBinding.KEY_W.code) wDown = down;
+        else if (glfwKey == GLFWBinding.KEY_A.code) aDown = down;
+        else if (glfwKey == GLFWBinding.KEY_S.code) sDown = down;
+        else dDown = down;
     }
 
     @Override
@@ -115,10 +216,14 @@ public class WasdStickControlElement extends AbstractControlElement {
     }
 
     private void releaseAll() {
-        if (wDown) { setKey(GLFWBinding.KEY_W.code, false); wDown = false; }
-        if (aDown) { setKey(GLFWBinding.KEY_A.code, false); aDown = false; }
-        if (sDown) { setKey(GLFWBinding.KEY_S.code, false); sDown = false; }
-        if (dDown) { setKey(GLFWBinding.KEY_D.code, false); dDown = false; }
+        ticking = false;
+        parentView.removeCallbacks(tick);
+        axisX = axisY = 0f;
+        phaseX = phaseY = 0f;
+        release(GLFWBinding.KEY_W.code);
+        release(GLFWBinding.KEY_A.code);
+        release(GLFWBinding.KEY_S.code);
+        release(GLFWBinding.KEY_D.code);
     }
 
     @Override
@@ -274,7 +379,7 @@ public class WasdStickControlElement extends AbstractControlElement {
                 InputType.MNK,
                 ControlElementDescription.Icon.NO_ICON,
                 false,
-                ControlElementDescription.DEFAULT_SENSITIVITY,
+                sensitivity,
                 style,
                 null, false, false, false,
                 floating, floatZone

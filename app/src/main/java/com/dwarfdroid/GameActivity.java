@@ -703,13 +703,17 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         if (hasFocus) hideSystemBars();   // re-hide after dialogs / focus regain
     }
 
-    // Pinch-zoom: only non-stick touches reach here (overlay returns false for them).
+    // Touches on the bare map: only those no on-screen control took reach here (the overlay
+    // returns false for them).
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (scaleDetector != null) scaleDetector.onTouchEvent(e);
-        if (e.getPointerCount() >= 2 || scaling) {   // pinch-zoom
+        if (e.getPointerCount() >= 2 || scaling) {   // two fingers: pinch-zoom and drag the map
             ui.removeCallbacks(longPressRunnable);   // a 2nd finger cancels the pending right-click
-            releasePan(); panGestureOwned = false; return true;
+            releasePan(); panGestureOwned = false;
+            if (e.getPointerCount() >= 2) twoFingerPan(e);
+            else endTwoFingerPan();
+            return true;
         }
         float d = getResources().getDisplayMetrics().density;
         switch (e.getActionMasked()) {
@@ -745,6 +749,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             }
             case MotionEvent.ACTION_UP:
                 releasePan();
+                endTwoFingerPan();
                 ui.removeCallbacks(longPressRunnable);   // released → no long-press
                 // A quick tap = left click. If the long-press already fired a right-click, do NOT
                 // also left-click (that would double-act). tapMoved/scaling still exclude drags/pinch.
@@ -760,11 +765,68 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 releasePan();
+                endTwoFingerPan();
                 ui.removeCallbacks(longPressRunnable);
                 panGestureOwned = false;
                 return true;
         }
         return true;
+    }
+
+    // ===== Two fingers dragged over the map: the map follows them (from OxyDroid) =====
+    // Dwarf Fortress drags its map while the middle mouse button is held (its own code, there is
+    // no key binding for it), so two fingers hold that button and move the cursor. The cursor
+    // follows the midpoint of the fingers by its changes only, so a finger landing or lifting
+    // (which makes the midpoint jump) does not jerk the map. A pinch in the same gesture still
+    // zooms (ScaleListener, zoom keys).
+    private boolean twoFingerPanning;
+    private float twoPanX, twoPanY, twoPanFocusX, twoPanFocusY;
+    private float beforeTwoPanX = -1, beforeTwoPanY = -1;   // the cursor before the drag, put back after it
+    private final float[] twoPanTmp = new float[2];
+
+    /** Midpoint of the fingers still on the screen (the one being lifted is left out). */
+    private static void fingersMidpoint(MotionEvent e, float[] out) {
+        int skip = e.getActionMasked() == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1;
+        float x = 0, y = 0;
+        int n = 0;
+        for (int i = 0; i < e.getPointerCount(); i++) {
+            if (i == skip) continue;
+            x += e.getX(i); y += e.getY(i); n++;
+        }
+        out[0] = n == 0 ? e.getX() : x / n;
+        out[1] = n == 0 ? e.getY() : y / n;
+    }
+
+    private void twoFingerPan(MotionEvent e) {
+        if (controls == null) return;
+        int action = e.getActionMasked();
+        fingersMidpoint(e, twoPanTmp);
+        if (!twoFingerPanning) {
+            twoFingerPanning = true;
+            // The arrow would chase the fingers across the screen: hidden for the drag, and
+            // afterwards the cursor goes back to where it was.
+            beforeTwoPanX = controls.getCursorX(); beforeTwoPanY = controls.getCursorY();
+            controls.setCursorHidden(true);
+            twoPanX = twoPanTmp[0]; twoPanY = twoPanTmp[1];
+            controls.moveCursorTo(twoPanX, twoPanY);
+            com.dwarfdroid.controls.InputSink.sendMouseButton(2, true);   // GLFW 2 = middle
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            twoPanX += twoPanTmp[0] - twoPanFocusX;
+            twoPanY += twoPanTmp[1] - twoPanFocusY;
+            controls.moveCursorTo(twoPanX, twoPanY);
+        }
+        twoPanFocusX = twoPanTmp[0]; twoPanFocusY = twoPanTmp[1];
+        // The last-but-one finger lifting ends the drag; the remaining finger does nothing more.
+        if (action == MotionEvent.ACTION_POINTER_UP && e.getPointerCount() <= 2) endTwoFingerPan();
+    }
+
+    private void endTwoFingerPan() {
+        if (!twoFingerPanning) return;
+        twoFingerPanning = false;
+        com.dwarfdroid.controls.InputSink.sendMouseButton(2, false);
+        if (controls == null) return;
+        if (beforeTwoPanX >= 0) controls.moveCursorTo(beforeTwoPanX, beforeTwoPanY);
+        controls.setCursorHidden(false);
     }
 
     // ===== Single-finger drag = pan the camera (held WASD) =====
@@ -835,14 +897,26 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         @Override public boolean onScaleBegin(android.view.ScaleGestureDetector dt) { scaling = true; accum = 0f; return true; }
         @Override public boolean onScale(android.view.ScaleGestureDetector dt) {
             accum += dt.getScaleFactor() - 1f;
-            int fx = gameX(dt.getFocusX()), fy = gameY(dt.getFocusY());
-            while (accum >  0.15f) { accum -= 0.15f; safeScroll(fx, fy, +1); }
-            while (accum < -0.15f) { accum += 0.15f; safeScroll(fx, fy, -1); }
+            // A pinch zooms. Not through the mouse wheel, as in the launcher this came from: the
+            // plain wheel in Dwarf Fortress changes the floor (zoom is Ctrl + wheel, or these keys).
+            while (accum >  0.15f) { accum -= 0.15f; tapZoomKey(true); }
+            while (accum < -0.15f) { accum += 0.15f; tapZoomKey(false); }
             return true;
         }
         @Override public void onScaleEnd(android.view.ScaleGestureDetector dt) { scaling = false; }
     }
-    private void safeScroll(int x, int y, int dy) { scrollInput(x, y, dy); }
+
+    // One zoom step: a tap of "[" (in) or "]" (out), the game's ZOOM_IN / ZOOM_OUT keys
+    // ([SYM:0:Leftbracket], [SYM:0:Rightbracket]; SDL scancodes 47 and 48). Taps are queued one
+    // after another, so a fast pinch sends whole press-release pairs in order.
+    private long zoomKeyFreeAt;   // uptime (ms) at which the last queued tap is over
+    private void tapZoomKey(boolean in) {
+        final int scancode = in ? 47 : 48, keycode = in ? '[' : ']';
+        long at = Math.max(android.os.SystemClock.uptimeMillis(), zoomKeyFreeAt);
+        ui.postAtTime(() -> keyInput(scancode, keycode, 1), at);
+        ui.postAtTime(() -> keyInput(scancode, keycode, 0), at + 30);
+        zoomKeyFreeAt = at + 60;
+    }
 
     // Map a screen coordinate (px) to a game/buffer coordinate, accounting for the letterbox
     // offset + render scale, clamped to the buffer (taps in the black bars clamp to the edge).
@@ -929,6 +1003,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         if (gamepad != null) gamepad.stop();          // stop the loop, release held gamepad inputs
         if (inputManager != null) inputManager.unregisterInputDeviceListener(deviceListener);
         releasePan();                                 // release held camera-pan arrows
+        endTwoFingerPan();                            // release the middle button of a map drag
         if (controls != null) controls.resetAll();   // release any held buttons/keys
     }
 

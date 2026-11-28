@@ -141,10 +141,13 @@ public class ControlsEditorActivity extends AppCompatActivity {
                         || element.getType() == AbstractControlElement.Type.SCROLL_BAR
                         || element.getType() == AbstractControlElement.Type.RADIAL_MENU
                         || element.getType() == AbstractControlElement.Type.STICK
+                        || element.getType() == AbstractControlElement.Type.STICK_WASD
                         || isLookButton);
                 // A gamepad stick's gain is shown as a plain percentage (100% = 1:1, stored as 2.0,
                 // see StickControlElement), on a 25-200% slider; the others keep Zomdroid's scale.
-                final boolean isStick = element instanceof com.dwarfdroid.controls.StickControlElement;
+                // The W/A/S/D stick's speed uses the same slider (WasdStickControlElement).
+                final boolean isWasd = element instanceof com.dwarfdroid.controls.WasdStickControlElement;
+                final boolean isStick = element instanceof com.dwarfdroid.controls.StickControlElement || isWasd;
                 final float sensUnit = isStick ? 50f : 100f;
                 binding.elementSensitivitySb.setMin(25);
                 binding.elementSensitivitySb.setMax(isStick ? 200 : 800);
@@ -159,6 +162,8 @@ public class ControlsEditorActivity extends AppCompatActivity {
                         currentSens = ((com.dwarfdroid.controls.ScrollBarControlElement) element).getSensitivity();
                     } else if (element instanceof com.dwarfdroid.controls.RadialMenuControlElement) {
                         currentSens = ((com.dwarfdroid.controls.RadialMenuControlElement) element).getSensitivity();
+                    } else if (isWasd) {
+                        currentSens = ((com.dwarfdroid.controls.WasdStickControlElement) element).getSensitivity();
                     } else if (isStick) {
                         currentSens = ((com.dwarfdroid.controls.StickControlElement) element).getSensitivity();
                     } else if (isLookButton) {
@@ -189,6 +194,8 @@ public class ControlsEditorActivity extends AppCompatActivity {
                                 ((com.dwarfdroid.controls.ScrollBarControlElement) element).setSensitivity(s);
                             } else if (element instanceof com.dwarfdroid.controls.RadialMenuControlElement) {
                                 ((com.dwarfdroid.controls.RadialMenuControlElement) element).setSensitivity(s);
+                            } else if (isWasd) {
+                                ((com.dwarfdroid.controls.WasdStickControlElement) element).setSensitivity(s);
                             } else if (isStick) {
                                 ((com.dwarfdroid.controls.StickControlElement) element).setSensitivity(s);
                             } else if (isLookButton) {
