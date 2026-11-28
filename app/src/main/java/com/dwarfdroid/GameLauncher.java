@@ -274,6 +274,11 @@ public class GameLauncher {
         }
     }
 
+    // The frame Dwarf Fortress draws, in pixels: 16:9, which GameActivity shows in its 16:9 box
+    // (InstanceSettings.FIXED_720_16_9); keep the two the same shape. The game's smallest
+    // window is 912x552.
+    public static final int DF_FRAME_W = 1280, DF_FRAME_H = 720;
+
     /**
      * Dwarf Fortress launch. The game cannot be loaded in this process: its image is linked at
      * 0x400000-0x2FBD000 and ART's heap starts at 0x2000000. It runs as a separate process
@@ -314,6 +319,10 @@ public class GameLauncher {
         Os.setenv("SDL_RENDER_DRIVER", "software", true);
         Os.setenv("SDL_AUDIODRIVER", "dummy", true);
         Os.setenv("ALSA_CONFIG_PATH", "/dev/null", true);
+        // The size of the game's frame. box64 answers the game's questions about the display
+        // with it (box64/src/elfs/elfloader.c); left to SDL's dummy video driver the game
+        // draws 1024x768 and squeezes its wide background art into that.
+        Os.setenv("DWARFDROID_FRAME_SIZE", DF_FRAME_W + "x" + DF_FRAME_H, true);
         GameActivity.x11InputOnly = false;
 
         // No GPU in the game process: SOFTPIPE is the one renderer value for which the

@@ -111,12 +111,12 @@ public class InstanceSettings {
     // isn't on top of the map. Overrides the render-scale setting while on. Default OFF. ---
     public static final int FIXED_NONE = 0, FIXED_720_16_9 = 1, FIXED_720_4_3 = 2;
 
-    // Dwarf Fortress draws a 4:3 frame (1024x768 on SDL's dummy video driver), which the launcher
-    // shows as it is, so the default is the 4:3 box with black margins: filling a phone screen
+    // Dwarf Fortress draws a 16:9 frame, 1280x720 (GameLauncher.DF_FRAME_W/H), which the launcher
+    // shows as it is, so the default is the 16:9 box with black margins: filling a phone screen
     // would stretch the picture sideways. The box shape is a constant here; if the game's frame
     // size becomes a setting, take the shape from the frame instead.
     public int getFixedResMode() {
-        return p.getInt(pfx + "fixed_res", FIXED_720_4_3);
+        return p.getInt(pfx + "fixed_res", FIXED_720_16_9);
     }
 
     public void setFixedResMode(int mode) {

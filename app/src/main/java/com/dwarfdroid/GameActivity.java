@@ -365,11 +365,12 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             renderScale = is.getEffectiveRenderScale(sw, sh);
             dragPanEnabled = is.isDragPan();
             reverseLandscape = is.isReverseLandscape();
-            // Dwarf Fortress: the game's frame is 4:3 whatever is stored for this instance (the
-            // resolution choices in Settings were made for Prison Architect and do not size this
-            // game's frame; picking any full-screen one stores "no box"). So always show it in
-            // the 4:3 box with black margins instead of stretching it over the screen.
-            fixedRes = com.dwarfdroid.InstanceSettings.FIXED_720_4_3;
+            // Dwarf Fortress: the game's frame is 16:9, 1280x720 (GameLauncher.DF_FRAME_W/H),
+            // whatever is stored for this instance (the resolution choices in Settings were made
+            // for Prison Architect and do not size this game's frame; picking any full-screen
+            // one stores "no box"). So always show it in the 16:9 box with black margins instead
+            // of stretching it over the screen.
+            fixedRes = com.dwarfdroid.InstanceSettings.FIXED_720_16_9;
             try { nativeSetFpsCap(is.getFpsCap()); } catch (UnsatisfiedLinkError ignored) {}
             // 1.6/X11 render scale ENABLED (2026-07-11): the bring-up force-1.0 is gone. The old
             // race is covered — GameLauncher's settle loop waits for the FIXED-SIZE surfaceChanged
