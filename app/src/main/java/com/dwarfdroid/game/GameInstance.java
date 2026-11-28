@@ -31,6 +31,21 @@ public class GameInstance {
     }
 
     /**
+     * The folder that holds Dwarf Fortress's {@code save/} and {@code prefs/}: the game folder in
+     * portable mode ({@code prefs/portable.txt}, which the game writes from its own settings, in
+     * the game folder or the user folder), else the user folder
+     * {@code $XDG_DATA_HOME/Bay 12 Games/Dwarf Fortress}, with XDG_DATA_HOME = the instance's
+     * {@code .local/share} (GameLauncher.launchDwarfFortress).
+     */
+    public File getDwarfFortressDataDir() {
+        File game = new File(getGamePath());
+        File user = new File(game, ".local/share/Bay 12 Games/Dwarf Fortress");
+        boolean portable = new File(game, "prefs/portable.txt").isFile()
+                || new File(user, "prefs/portable.txt").isFile();
+        return portable ? game : user;
+    }
+
+    /**
      * x86_64 library search path for box64 (BOX64_LD_LIBRARY_PATH).
      * Contains ONLY x86_64 libraries — game libs and Linux system libs.
      * ARM64 renderer libs do NOT belong here.

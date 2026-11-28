@@ -41,7 +41,7 @@ public class LauncherActivity extends AppCompatActivity {
     private AppBarConfiguration appBarConfiguration;
     /** The screens of the bottom bar (menu_bottom_nav.xml); the bar is shown on these only. */
     private static final int[] BOTTOM_NAV_DESTINATIONS = {
-            R.id.launcher_fragment, R.id.gog_login_fragment, R.id.download_fragment,
+            R.id.launcher_fragment, R.id.game_download_fragment, R.id.download_fragment,
             R.id.transfer_fragment, R.id.projects_fragment};
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -241,7 +241,7 @@ public class LauncherActivity extends AppCompatActivity {
     /** The wiki section that explains the screen the "?" was pressed on. */
     private static String wikiSectionFor(int destinationId) {
         if (destinationId == R.id.new_instance_fragment)    return "get-game";
-        if (destinationId == R.id.gog_login_fragment)       return "gog";
+        if (destinationId == R.id.game_download_fragment)   return "get-game";
         if (destinationId == R.id.download_fragment)        return "mods";
         if (destinationId == R.id.install_content_fragment) return "mods";
         if (destinationId == R.id.transfer_fragment)        return "saves";

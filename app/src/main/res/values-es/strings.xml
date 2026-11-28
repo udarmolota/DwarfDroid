@@ -9,8 +9,8 @@
     <string name="no_instances">No hay instancias instaladas</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Cómo empezar</string>
-    <string name="launcher_empty_guide">DwarfDroid ejecuta la versión de Linux de Prison Architect: el juego no está incluido. Se vende en tiendas como GOG. Si tu copia está allí, inicia sesión para descargarla aquí mismo; en los demás casos, copia el instalador o el archivo de Linux al dispositivo y eliégelo en «Añadir instancia del juego». La guía de inicio rápido explica ambas opciones.</string>
-    <string name="launcher_empty_gog">Descargar desde GOG</string>
+    <string name="launcher_empty_guide">DwarfDroid ejecuta la versión de Linux de Dwarf Fortress: el juego no está incluido. Se vende en Steam: si tu cuenta lo tiene, descárgalo aquí mismo. También puedes copiar al dispositivo un .zip de la carpeta de Linux del juego y elegirlo en «Añadir instancia del juego».</string>
+    <string name="launcher_empty_steam">Descargar desde Steam</string>
     <string name="launcher_empty_quick_start">Guía de inicio rápido</string>
     <string name="choose_instance_prompt">— Elige una instancia —</string>
     <string name="choose_instance_first">Elige la instancia donde instalar</string>
@@ -140,10 +140,10 @@ En la nube: %2$s
     <string name="custom_driver_import_failed">Error al importar: %1$s</string>
     <string name="custom_driver_removed">Controlador personalizado eliminado</string>
     <string name="nav_new_instance">Añadir instancia del juego</string>
-    <string name="nav_download_game">Descargas de Steam</string>
+    <string name="nav_download_game">Juego de Steam</string>
     <string name="nav_install_content">Instalar mod / DLC (ZIP)</string>
     <string name="nav_custom_driver">Controlador Vulkan personalizado</string>
-    <string name="install_content_note">Elige un .zip (mod o DLC de GOG), selecciona la instancia y el tipo, y pulsa Instalar.</string>
+    <string name="install_content_note">Elige un .zip de mod, selecciona la instancia y el tipo, y pulsa Instalar.</string>
     <string name="install_content_instance">Instalar en la instancia</string>
     <string name="install_content_type">Tipo</string>
     <string name="install_content_mod">MODS</string>
@@ -153,22 +153,15 @@ En la nube: %2$s
     <string name="install_content_go">Instalar</string>
 
     <!-- Download screen -->
-    <string name="download_game_title">Descargar RimWorld desde Steam</string>
-    <string name="download_version_note">Descarga la versión de Linux directamente en una instancia nueva: sin Termux y sin PC.</string>
-    <string name="download_instance_hint">Nombre de la instancia (p. ej. RimWorld 1.5)</string>
-    <string name="download_version_label">Versión del juego</string>
-    <string name="download_version_15">RimWorld 1.5</string>
-    <string name="download_version_16">RimWorld 1.6</string>
+    <string name="download_game_title">Descargar Dwarf Fortress desde Steam</string>
+    <string name="download_version_note">Descarga la versión de Linux directamente en una instancia nueva: unos 1,5 GB, sobre todo el sonido del juego. Tu cuenta de Steam debe tener el juego. Si la descarga se interrumpe, pulsa «Descargar» otra vez con el mismo nombre de instancia y continuará.</string>
+    <string name="download_instance_hint">Nombre de la instancia (p. ej. DwarfFortress)</string>
     <string name="download_user_hint">Usuario de Steam</string>
     <string name="download_pass_hint">Contraseña de Steam</string>
     <string name="download_login_note">Tus datos se envían a Steam (igual que hace DepotDownloader) y NO se guardan. Aprueba el inicio de sesión en tu app Steam Mobile, o escribe el código de Steam Guard cuando se te pida.</string>
-    <string name="download_manifest_hint">Avanzado: ID de manifiesto — vacío = 1.5 recomendada</string>
     <string name="download_start">Descargar</string>
     <string name="download_tab_game">Juego</string>
-    <string name="download_tab_dlc">DLC</string>
     <string name="download_tab_mods">Mods</string>
-    <string name="download_dlc_note">Elige los DLC que tenga tu cuenta. Cada uno se descarga como un .zip portable en /Download/DwarfDroid; impórtalo en cualquier instancia desde el menú. (Los DLC que no tengas se omiten.)</string>
-    <string name="download_dlc_start">Descargar los DLC seleccionados</string>
     <string name="download_install_content">Instalar un mod descargado en una instancia…</string>
     <string name="download_mods_note">Descarga mods de Prison Architect por ID del Workshop. No hace falta una cuenta ni iniciar sesión en Steam. Puedes poner varios ID separados por espacios. Cada uno se guarda como .zip en /Download/DwarfDroid.</string>
     <string name="download_mods_hint">ID del Workshop — separados por espacios</string>
@@ -222,38 +215,6 @@ En la nube: %2$s
     <string name="uiscale_label">Escala de la interfaz</string>
     <string name="uiscale_hint">Amplía la interfaz y las letras del juego. El launcher lo escribe en la configuración del propio juego antes de cada inicio, así que sustituye el tamaño elegido en el menú del juego. Con 1280×720 el juego solo tiene estos tres tamaños.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL sobre GLES — para Mali y otras GPU que no sean Adreno)</string>
-    <!-- GOG download -->
-    <string name="nav_gog_login">Iniciar sesión en GOG</string>
-    <string name="gog_login_note">Inicia sesión con tu correo y contraseña de GOG. El acceso mediante una cuenta vinculada no se completa dentro de una app — si sueles entrar así, establece antes una contraseña: gog.com → Iniciar sesión → Restablecer contraseña.</string>
-    <string name="gog_disclaimer_title">Aviso</string>
-    <string name="gog_disclaimer_text">DwarfDroid nunca ve tu contraseña: la escribes en la página del propio GOG. El token de acceso solo se guarda en memoria y desaparece al cerrar la app; las cookies de sesión quedan en el almacenamiento privado de esta app para no preguntarte cada vez, y cerrar sesión borra ambas cosas.</string>
-    <string name="gog_login_finishing">Completando el inicio de sesión…</string>
-    <string name="gog_login_ok">Sesión iniciada en GOG</string>
-    <string name="gog_login_failed">Fallo al iniciar sesión: %1$s</string>
-    <string name="gog_user_id">ID de usuario: %1$s</string>
-    <string name="gog_check_library">Consultar biblioteca</string>
-    <string name="gog_sign_out">Cerrar sesión</string>
-    <string name="gog_checking">Leyendo la biblioteca…</string>
-    <string name="gog_probe_owned">%1$d productos en la cuenta</string>
-    <string name="gog_probe_failed">Fallo al consultar la biblioteca: %1$s</string>
-    <string name="gog_download">Descargar</string>
-    <string name="gog_needs_all_files">Las descargas van a la carpeta pública Download/DwarfDroid, que necesita acceso a todos los archivos. Concédelo e inténtalo de nuevo.</string>
-    <string name="gog_saved_to">Guardado en Download/DwarfDroid/%1$s\n\nYa puedes crear una instancia a partir de él — el archivo se queda ahí, así que podrás reinstalar más tarde sin volver a descargarlo.</string>
-    <string name="gog_create_instance">Crear una instancia</string>
-    <string name="gog_scanning">Consultando tu biblioteca — %1$d de %2$d</string>
-    <string name="gog_no_game">No hay Prison Architect en esta cuenta — se muestran todos los juegos con instalador para Linux.</string>
-    <string name="gog_nothing_linux">Ningún juego de esta cuenta tiene instalador para Linux.</string>
-    <string name="gog_item_installer">%1$s · %2$s</string>
-    <string name="gog_keepalive">Descargando de GOG — puedes cambiar a otras apps</string>
-    <string name="gog_download_interrupted">La descarga se interrumpió. Pulsa “%1$s” de nuevo para continuar.</string>
-    <string name="gog_download_failed">Fallo en la descarga: %1$s</string>
-    <string name="gog_queued">En cola</string>
-    <string name="gog_downloading">Descargando…</string>
-    <string name="gog_percent">%1$d%%</string>
-    <string name="gog_install_dlc">Instalar</string>
-    <string name="gog_item_dlc">DLC · %1$s</string>
-    <string name="new_instance_with_dlc">%1$s + %2$d DLC</string>
-    <string name="gog_item_game">JUEGO · %1$s</string>
     <string name="nav_wiki">Wiki</string>
 
     <!-- Import / export screen (TransferFragment) -->
@@ -262,10 +223,10 @@ En la nube: %2$s
     <string name="transfer_import">Importar</string>
     <string name="transfer_export">Exportar</string>
     <string name="transfer_saves">Partidas</string>
-    <string name="transfer_saves_hint">Tus prisiones en un zip: expórtalas como copia o para llevarlas a otro dispositivo. Importar acepta un zip exportado desde DwarfDroid o un zip de archivos .prison del PC. Las partidas con el mismo nombre en esta instancia se reemplazan.</string>
-    <string name="saves_transfer_import_confirm">¿Importar %1$s en las partidas de %2$s? Las partidas con el mismo nombre se reemplazan.</string>
+    <string name="transfer_saves_hint">Tus mundos (las carpetas de save, como region1) en un zip: expórtalos como copia o para llevarlos a otro dispositivo. Importar acepta un zip exportado desde DwarfDroid o un zip de la carpeta save (o de carpetas de mundos sueltas) del PC. Un mundo con el mismo nombre en esta instancia se reemplaza entero.</string>
+    <string name="saves_transfer_import_confirm">¿Importar %1$s en las partidas de %2$s? Los mundos con el mismo nombre se reemplazan.</string>
     <string name="transfer_settings">Ajustes del juego</string>
-    <string name="transfer_settings_hint">Los ajustes propios de Prison Architect (preferences.txt y settings.txt) en un zip. Importar reemplaza los ajustes del juego de esta instancia.</string>
+    <string name="transfer_settings_hint">Los ajustes propios de Dwarf Fortress (los archivos .txt de su carpeta prefs) en un zip. Importar reemplaza esos archivos en esta instancia. El tamaño de la interfaz y el límite de dibujo los fija el lanzador en cada inicio.</string>
     <string name="settings_transfer_import_confirm">¿Importar %1$s en los ajustes del juego de %2$s? Los ajustes actuales se reemplazan.</string>
     <string name="transfer_controls">Controles en pantalla</string>
     <string name="transfer_controls_hint">El diseño de los controles en pantalla de esta instancia como archivo .json, para conservarlo o compartirlo. Importar reemplaza el diseño.</string>
@@ -279,7 +240,7 @@ En la nube: %2$s
     <string name="controls_imported">Diseño de controles importado en %1$s. Reinicia el juego para usarlo.</string>
     <string name="controls_import_failed">Error al importar: %1$s</string>
     <string name="transfer_mods">Mods</string>
-    <string name="transfer_mods_hint">Importar: un .zip de mod (una carpeta con manifest.txt) o un instalador de DLC de GOG en un zip, que se instala en esta instancia. Un mod con la misma carpeta se sustituye.</string>
+    <string name="transfer_mods_hint">Importar: un .zip de mod (una carpeta con manifest.txt), que se instala en esta instancia. Un mod con la misma carpeta se sustituye.</string>
     <string name="transfer_device">Para todo el teléfono</string>
     <string name="transfer_device_hint">El controlador Vulkan propio es del teléfono, no de una instancia.</string>
     <string name="transfer_driver_button">Controlador propio</string>

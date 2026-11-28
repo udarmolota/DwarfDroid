@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bottom bar of the launcher (as in ValDroid, Zomdroid and RimDroid). Item ids are the destination
-     ids, so NavigationUI switches between them and highlights the current one. Game is the GOG
-     sign-in / download screen (DwarfDroid's way to get the game); Mods is the Workshop downloader. -->
+     ids, so NavigationUI switches between them and highlights the current one. Game downloads
+     Dwarf Fortress from Steam (DwarfDroid's way to get the game); Mods is the Workshop downloader. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/launcher_fragment"
         android:icon="@drawable/ic_nav_home"
         android:title="@string/bottom_nav_home" />
     <item
-        android:id="@+id/gog_login_fragment"
+        android:id="@+id/game_download_fragment"
         android:icon="@drawable/ic_nav_game"
         android:title="@string/bottom_nav_game" />
     <item

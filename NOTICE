@@ -100,6 +100,24 @@ MobileGlues            LGPL v2.1 or later   Copyright (c) MobileGlues contributo
 SDL2                   zlib License         Copyright (c) 1997-2024 Sam Lantinga
                        (the bundled x86_64 libSDL2-2.0.so.0, and the copy statically
                         linked inside some builds of the user-supplied game)
+                       app/src/main/assets/df_x64/libSDL2-2.0.so.0: SDL 2.32.10 as
+                       built for Valve's Steam Linux Runtime 1 (package
+                       libsdl2-2.0-0_2.32.10+dfsg-4+steamrt1.1+srt1_amd64,
+                       https://repo.steampowered.com/steamrt/), unmodified.
+
+SDL2_image             zlib License         Copyright (c) 1997-2025 Sam Lantinga
+                       and contributors (its copyright file also lists HPND-like
+                       and zlib-like permissive terms for some sources)
+                       app/src/main/assets/df_x64/libSDL2_image-2.0.so.0: 2.8.12 as
+                       built for the Steam Linux Runtime 1 (package
+                       libsdl2-image-2.0-0_2.8.12+dfsg-1~steamrt1.1+srt1_amd64),
+                       unmodified.
+
+libpng                 libpng License       Copyright (c) 1998-2016 Glenn
+                                            Randers-Pehrson, and earlier authors
+                       app/src/main/assets/df_x64/libpng12.so.0: libpng 1.2.57 for
+                       x86_64 from Fedora 34 (libpng12-1.2.57-13.fc34), as bundled in
+                       box64's x64lib, unmodified. Loaded by SDL2_image for PNG.
 
 GNU C Library (glibc)  LGPL v2.1 or later   Copyright (c) Free Software Foundation
 libc.so.6, libpthread.so.0, ld-linux-x86-64.so.2

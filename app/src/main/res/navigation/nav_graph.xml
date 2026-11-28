@@ -24,10 +24,27 @@
         android:name="com.dwarfdroid.fragments.NewInstanceFragment"
         android:label="@string/nav_new_instance" />
 
+    <!-- Bottom bar's Game tab: Dwarf Fortress from Steam (app 975370, depots 975371 + 975373).
+         Same screen class as the Workshop downloader below; the "mode" argument picks the section. -->
+    <fragment
+        android:id="@+id/game_download_fragment"
+        android:name="com.dwarfdroid.fragments.DownloadFragment"
+        android:label="@string/nav_download_game">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="game" />
+    </fragment>
+
     <fragment
         android:id="@+id/download_fragment"
         android:name="com.dwarfdroid.fragments.DownloadFragment"
-        android:label="@string/nav_download_mods" />
+        android:label="@string/nav_download_mods">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="mods" />
+    </fragment>
 
     <fragment
         android:id="@+id/cloud_saves_fragment"
@@ -48,11 +65,6 @@
         android:id="@+id/wiki_fragment"
         android:name="com.dwarfdroid.fragments.WikiFragment"
         android:label="@string/nav_wiki" />
-
-    <fragment
-        android:id="@+id/gog_login_fragment"
-        android:name="com.dwarfdroid.fragments.GogLoginFragment"
-        android:label="@string/nav_gog_login" />
 
     <!-- Every import and export, one screen (as in ValDroid, Zomdroid and RimDroid); in the bottom bar. -->
     <fragment
@@ -81,7 +93,7 @@
         app:destination="@id/new_instance_fragment" />
 
     <action android:id="@+id/action_download_game"
-        app:destination="@id/download_fragment" />
+        app:destination="@id/game_download_fragment" />
 
     <action android:id="@+id/action_download_mods"
         app:destination="@id/download_fragment" />
@@ -97,9 +109,6 @@
 
     <action android:id="@+id/action_open_wiki"
         app:destination="@id/wiki_fragment" />
-
-    <action android:id="@+id/action_gog_login"
-        app:destination="@id/gog_login_fragment" />
 
     <action android:id="@+id/action_open_transfer"
         app:destination="@id/transfer_fragment" />

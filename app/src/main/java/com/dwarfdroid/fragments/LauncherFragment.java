@@ -76,13 +76,13 @@ public class LauncherFragment extends Fragment {
 
         rvInstances        = view.findViewById(R.id.rv_instances);
         emptyCard          = view.findViewById(R.id.launcher_empty_card);
-        // The empty-state card: the wiki's quick start, and the GOG download that is otherwise
-        // only reachable from the drawer.
+        // The empty-state card: the wiki's quick start, and the Steam download (the bottom bar's
+        // Game tab).
         view.findViewById(R.id.btn_empty_quick_start).setOnClickListener(v ->
                 androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_open_wiki,
                         com.dwarfdroid.fragments.WikiFragment.section("quick-start")));
-        view.findViewById(R.id.btn_empty_gog).setOnClickListener(v ->
-                androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_gog_login));
+        view.findViewById(R.id.btn_empty_steam).setOnClickListener(v ->
+                androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_download_game));
         btnClearLog        = view.findViewById(R.id.btn_clear_log);
         tvLog              = view.findViewById(R.id.tv_log);
         scrollLog          = view.findViewById(R.id.scroll_log);

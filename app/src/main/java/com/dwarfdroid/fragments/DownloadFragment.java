@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -31,21 +30,28 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * DwarfDroid's anonymous Prison Architect Workshop downloader. The inherited Game/DLC controls stay
- * in the layout/code for now but are never exposed: this screen always selects the Mods section,
- * hides the selector and login block, and accepts only Workshop items owned by app 233450.
+ * Two screens of the bottom bar on one class, picked by the navigation argument {@link #ARG_MODE}:
+ * <ul>
+ *   <li>{@code "game"} (Game tab): Dwarf Fortress from the player's own Steam account
+ *       ({@link SteamDownloadSpike}: app 975370, depots 975371 + 975373) into a new instance;</li>
+ *   <li>{@code "mods"} (Mods tab, the default): the anonymous Workshop downloader, which still
+ *       accepts only Prison Architect items (app 233450).</li>
+ * </ul>
  */
 public class DownloadFragment extends Fragment implements SteamDownloadState.View {
 
+    /** Navigation argument (nav_graph.xml): "game" or "mods". */
+    public static final String ARG_MODE = "mode";
+    /** Same cap as NewInstanceFragment: the instance name is part of every game path. */
+    private static final int MAX_NAME_LEN = 40;
+
     private final Handler mainH = new Handler(Looper.getMainLooper());
 
-    private EditText etInstance, etUser, etPass, etManifest, etModsIds, etModsBrowserId;
-    private Button btnStart, btnDlcStart, btnModsStart, btnModsBrowser, btnCancel;
-    private CheckBox cbRoyalty, cbIdeology, cbBiotech, cbAnomaly, cbOdyssey;
-    private android.widget.RadioGroup rgVersion;
+    private EditText etInstance, etUser, etPass, etModsIds, etModsBrowserId;
+    private Button btnStart, btnModsStart, btnModsBrowser, btnCancel;
     private ProgressBar progress;
     private TextView tvStatus;
-    private View blockLogin, sectionGame, sectionDlc, sectionMods, sectionModsBrowser, tvLoginNote, btnInstallContent;
+    private View blockLogin, sectionGame, sectionMods, sectionModsBrowser, tvLoginNote, btnInstallContent;
     private android.content.Context appCtx;   // for the keep-alive service (valid even if detached)
 
     @Override
@@ -58,22 +64,14 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         super.onViewCreated(v, savedInstanceState);
         appCtx = requireContext().getApplicationContext();
         etInstance = v.findViewById(R.id.et_dl_instance);
-        // Pre-fill the same default the ZIP-install screen uses ("RimWorld", or "RimWorld-2"…), so the
+        // Pre-fill the same default the ZIP-install screen uses ("DwarfFortress", "DwarfFortress-2"…), so the
         // field is never left blank. The download lands directly in instances/<name>, and re-running a
         // download with the SAME name resumes it — so the name is worth showing, not guessing.
         if (etInstance.getText().length() == 0)
             etInstance.setText(com.dwarfdroid.AppStorage.freeDefaultInstanceName());
         etUser     = v.findViewById(R.id.et_dl_user);
         etPass     = v.findViewById(R.id.et_dl_pass);
-        etManifest = v.findViewById(R.id.et_dl_manifest);
-        rgVersion  = v.findViewById(R.id.rg_dl_version);
         btnStart   = v.findViewById(R.id.btn_dl_start);
-        btnDlcStart = v.findViewById(R.id.btn_dlc_start);
-        cbRoyalty  = v.findViewById(R.id.cb_dlc_royalty);
-        cbIdeology = v.findViewById(R.id.cb_dlc_ideology);
-        cbBiotech  = v.findViewById(R.id.cb_dlc_biotech);
-        cbAnomaly  = v.findViewById(R.id.cb_dlc_anomaly);
-        cbOdyssey  = v.findViewById(R.id.cb_dlc_odyssey);
         etModsIds  = v.findViewById(R.id.et_mods_ids);
         btnModsStart = v.findViewById(R.id.btn_mods_start);
         etModsBrowserId = v.findViewById(R.id.et_mods_browser_id);
@@ -82,7 +80,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         tvStatus   = v.findViewById(R.id.tv_dl_status);
         blockLogin  = v.findViewById(R.id.block_login);
         sectionGame = v.findViewById(R.id.section_game);
-        sectionDlc  = v.findViewById(R.id.section_dlc);
         sectionMods = v.findViewById(R.id.section_mods);
         sectionModsBrowser = v.findViewById(R.id.section_mods_browser);
         tvLoginNote = v.findViewById(R.id.tv_login_note);
@@ -91,37 +88,33 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         btnCancel = v.findViewById(R.id.btn_dl_cancel);
         tvStatus.setMovementMethod(new ScrollingMovementMethod());   // make the log area scrollable
         btnStart.setOnClickListener(view -> startGame());
-        btnDlcStart.setOnClickListener(view -> startDlc());
         btnModsStart.setOnClickListener(view -> startMods());
         btnModsBrowser.setOnClickListener(view -> openModInBrowser());
         btnCancel.setOnClickListener(view -> confirmCancel());
         btnInstallContent.setOnClickListener(view ->
                 androidx.navigation.Navigation.findNavController(view).navigate(R.id.action_open_install));
 
-        // Game / DLC / Mods selector → swap the visible section. Login block shown for Game + DLC.
-        // The "install downloaded content" button is for DLC/Mods only (Game makes an instance directly).
+        // Game / Mods selector (hidden) → swap the visible section. The login block is for the game
+        // only; mods download anonymously. The "install downloaded content" button is for mods only
+        // (the game download makes an instance directly).
         com.google.android.material.button.MaterialButtonToggleGroup toggle =
                 v.findViewById(R.id.toggle_dl_type);
         toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             boolean game = checkedId == R.id.btn_type_game;
-            boolean mods = checkedId == R.id.btn_type_mods;
             sectionGame.setVisibility(game ? View.VISIBLE : View.GONE);
-            sectionDlc.setVisibility(checkedId == R.id.btn_type_dlc ? View.VISIBLE : View.GONE);
-            sectionMods.setVisibility(mods ? View.VISIBLE : View.GONE);
-            sectionModsBrowser.setVisibility(mods ? View.VISIBLE : View.GONE);
-            // Login (and its privacy preamble) is needed for game + DLC; mods download anonymously.
-            blockLogin.setVisibility(mods ? View.GONE : View.VISIBLE);
-            tvLoginNote.setVisibility(mods ? View.GONE : View.VISIBLE);
+            sectionMods.setVisibility(game ? View.GONE : View.VISIBLE);
+            sectionModsBrowser.setVisibility(game ? View.GONE : View.VISIBLE);
+            blockLogin.setVisibility(game ? View.VISIBLE : View.GONE);
+            tvLoginNote.setVisibility(game ? View.VISIBLE : View.GONE);
             btnInstallContent.setVisibility(game ? View.GONE : View.VISIBLE);
         });
-        // DwarfDroid exposes this destination as a dedicated anonymous mod downloader. Selecting Mods
-        // also hides the inherited Steam login and Game/DLC sections through the listener above.
-        toggle.check(R.id.btn_type_mods);
-
-        rgVersion.setOnCheckedChangeListener((group, checkedId) ->
-                updateOdysseyVisibility(checkedId == R.id.rb_dl_16));
-        updateOdysseyVisibility(rgVersion.getCheckedRadioButtonId() == R.id.rb_dl_16);
+        // The bottom bar's tab decides the mode (nav_graph.xml gives each destination its default).
+        final boolean gameMode = getArguments() != null
+                && "game".equals(getArguments().getString(ARG_MODE));
+        ((TextView) v.findViewById(R.id.tv_dl_title)).setText(
+                gameMode ? R.string.download_game_title : R.string.download_mods_title);
+        toggle.check(gameMode ? R.id.btn_type_game : R.id.btn_type_mods);
 
         // Re-attach to a download already running in the background (the worker thread outlives this
         // fragment via SteamDownloadState), restoring the log + progress + "busy" state on return.
@@ -154,60 +147,21 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     // ---- Game ----
     private void startGame() {
         if (SteamDownloadState.get().isDownloading()) return;
-        final String name = text(etInstance);
+        // Same rules as the ZIP-install screen: a path-safe name of bounded length. An instance
+        // that already exists is fine here: downloading again with the same name resumes it.
+        final String name = text(etInstance).replaceAll("[^A-Za-z0-9._-]+", "-")
+                                            .replaceAll("^-+|-+$", "");
         if (name.isEmpty()) { etInstance.setError(getString(R.string.error_name_required)); return; }
-        if (!loginFilled()) return;
-
-        long manifestId = 0L;   // 0 = recommended 1.5 build
-        try {
-            String mt = text(etManifest);
-            if (!mt.isEmpty()) manifestId = Long.parseLong(mt);
-        } catch (NumberFormatException ignored) { /* blank/invalid → default */ }
-
-        SteamDownloadSpike.Version version = (rgVersion != null && rgVersion.getCheckedRadioButtonId() == R.id.rb_dl_16)
-                ? SteamDownloadSpike.Version.V1_6 : SteamDownloadSpike.Version.V1_5;
-        SteamDownloadState st = SteamDownloadState.get();
-        SteamDownloadSpike dl = new SteamDownloadSpike(text(etUser), etPass.getText().toString(), name,
-                /* manifestOnly */ false, manifestId, version, st);
-        st.begin(appCtx, name);          // adviseInstance = name → auto-set GPU driver on success
-        st.setActive(dl);
-        beginUi();
-        new Thread(dl, "rd-download").start();
-    }
-
-    // ---- DLC ----
-    private void startDlc() {
-        if (SteamDownloadState.get().isDownloading()) return;
-        if (!loginFilled()) return;
-
-        List<SteamDownloadSpike.Dlc> dlcs = new ArrayList<>();
-        if (cbRoyalty.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(1149640, "Royalty"));
-        if (cbIdeology.isChecked()) dlcs.add(new SteamDownloadSpike.Dlc(1392840, "Ideology"));
-        if (cbBiotech.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(1826140, "Biotech"));
-        if (cbAnomaly.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(2380740, "Anomaly"));
-        if (cbOdyssey.isChecked())  dlcs.add(new SteamDownloadSpike.Dlc(3022790, "Odyssey"));
-        if (dlcs.isEmpty()) {
-            Toast.makeText(requireContext(), "Pick at least one DLC", Toast.LENGTH_SHORT).show();
+        if (name.length() > MAX_NAME_LEN) {
+            etInstance.setError(getString(R.string.error_name_too_long, MAX_NAME_LEN));
             return;
         }
+        if (!loginFilled()) return;
 
-        // DLC zip lands in the public /Download folder → needs All-files access on Android 11+.
-        if (!StorageAccess.hasAllFilesAccess()) {
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
-                    .setTitle("Storage access needed")
-                    .setMessage("DLC are saved as zips into the public Download folder so you can see, "
-                            + "share and reuse them. Please grant \"All files access\" to DwarfDroid, "
-                            + "then tap Download again.")
-                    .setPositiveButton("Grant", (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
-                    .setNegativeButton("Cancel", null)
-                    .show();
-            return;
-        }
-
-        SteamDownloadSpike.Version version = (rgVersion != null && rgVersion.getCheckedRadioButtonId() == R.id.rb_dl_16)
-                ? SteamDownloadSpike.Version.V1_6 : SteamDownloadSpike.Version.V1_5;
         SteamDownloadState st = SteamDownloadState.get();
-        SteamDownloadSpike dl = SteamDownloadSpike.forDlc(text(etUser), etPass.getText().toString(), dlcs, version, st);
+        SteamDownloadSpike dl = new SteamDownloadSpike(appCtx, text(etUser), etPass.getText().toString(),
+                name, /* manifestOnly */ false, st);
+        // No GPU driver advice: Dwarf Fortress draws on the CPU (SDL's software renderer).
         st.begin(appCtx, null);
         st.setActive(dl);
         beginUi();
@@ -321,12 +275,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     }
 
     // ---- shared ----
-    private void updateOdysseyVisibility(boolean rimWorld16) {
-        if (cbOdyssey == null) return;
-        cbOdyssey.setVisibility(rimWorld16 ? View.VISIBLE : View.GONE);
-        if (!rimWorld16) cbOdyssey.setChecked(false);
-    }
-
     private boolean loginFilled() {
         if (text(etUser).isEmpty()) { etUser.setError("Required"); return false; }
         if (etPass.getText().toString().isEmpty()) { etPass.setError("Required"); return false; }
@@ -344,13 +292,11 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     /** Enable/disable the start controls (everything except Cancel) while a download runs. */
     private void setControlsEnabled(boolean enabled) {
         if (btnStart != null) btnStart.setEnabled(enabled);
-        if (btnDlcStart != null) btnDlcStart.setEnabled(enabled);
         if (btnModsStart != null) btnModsStart.setEnabled(enabled);
         if (btnModsBrowser != null) btnModsBrowser.setEnabled(enabled);
         if (etInstance != null) etInstance.setEnabled(enabled);
         if (etUser != null) etUser.setEnabled(enabled);
         if (etPass != null) etPass.setEnabled(enabled);
-        if (etManifest != null) etManifest.setEnabled(enabled);
         if (etModsIds != null) etModsIds.setEnabled(enabled);
     }
 

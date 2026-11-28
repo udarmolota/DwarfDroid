@@ -14,8 +14,8 @@
     <string name="no_instances">No instances installed</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Getting started</string>
-    <string name="launcher_empty_guide">DwarfDroid runs the Linux build of Prison Architect — the game itself is not included. It’s sold in stores such as GOG. If your copy is there, sign in to download it right here; otherwise put the Linux installer or archive on your device and pick it in “Add game instance”. The quick start guide covers both.</string>
-    <string name="launcher_empty_gog">Download from GOG</string>
+    <string name="launcher_empty_guide">DwarfDroid runs the Linux version of Dwarf Fortress — the game itself is not included. It is sold on Steam: if your account owns it, download it right here. You can also put a .zip of the game’s Linux folder on your device and pick it in “Add game instance”.</string>
+    <string name="launcher_empty_steam">Download from Steam</string>
     <string name="launcher_empty_quick_start">Quick start guide</string>
     <string name="choose_instance_prompt">— Choose an instance —</string>
     <string name="choose_instance_first">Choose an instance to install into</string>
@@ -161,11 +161,11 @@ In the cloud: %2$s
     <string name="custom_driver_import_failed">Import failed: %1$s</string>
     <string name="custom_driver_removed">Custom driver removed</string>
     <string name="nav_new_instance">Add game instance</string>
-    <string name="nav_download_game">Steam Downloads</string>
+    <string name="nav_download_game">Game from Steam</string>
     <string name="nav_download_mods">Workshop mods</string>
     <string name="nav_install_content">Install mod / DLC (ZIP)</string>
     <string name="nav_custom_driver">Custom Vulkan driver</string>
-    <string name="install_content_note">Pick a .zip (mod or GOG DLC) from your phone, choose the instance and type, then Install.</string>
+    <string name="install_content_note">Pick a mod .zip from your phone, choose the instance and type, then Install.</string>
     <string name="install_content_instance">Install into instance</string>
     <string name="install_content_type">Type</string>
     <string name="install_content_mod">MODS</string>
@@ -175,23 +175,16 @@ In the cloud: %2$s
     <string name="install_content_go">Install</string>
 
     <!-- Download screen -->
-    <string name="download_game_title">Download RimWorld from Steam</string>
+    <string name="download_game_title">Download Dwarf Fortress from Steam</string>
     <string name="download_mods_title">Prison Architect Workshop mods</string>
-    <string name="download_version_note">Downloads the Linux build straight into a new instance — no Termux, no PC.</string>
-    <string name="download_instance_hint">Instance name (e.g. RimWorld 1.5)</string>
-    <string name="download_version_label">Game version</string>
-    <string name="download_version_15">RimWorld 1.5</string>
-    <string name="download_version_16">RimWorld 1.6</string>
+    <string name="download_version_note">Downloads the Linux version straight into a new instance: about 1.5 GB, mostly the sound of the game. Your Steam account must own the game. If the download stops, tap Download again with the same instance name and it continues.</string>
+    <string name="download_instance_hint">Instance name (e.g. DwarfFortress)</string>
     <string name="download_user_hint">Steam username</string>
     <string name="download_pass_hint">Steam password</string>
     <string name="download_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored. Approve the sign-in in your Steam Mobile app, or enter the Steam Guard code when asked.</string>
-    <string name="download_manifest_hint">Advanced: Manifest ID — blank = recommended 1.5</string>
     <string name="download_start">Download</string>
     <string name="download_tab_game">Game</string>
-    <string name="download_tab_dlc">DLC</string>
     <string name="download_tab_mods">Mods</string>
-    <string name="download_dlc_note">Pick the DLC your account owns. Each downloads as a portable .zip into /Download/DwarfDroid — import it into any instance from the menu. (Unowned DLC are skipped.)</string>
-    <string name="download_dlc_start">Download selected DLC</string>
     <string name="download_install_content">Install a downloaded mod into an instance…</string>
     <string name="download_mods_note">Download Prison Architect Workshop mods by ID (the number in …/sharedfiles/filedetails/?id=NUMBER). No Steam login or account is needed. Several IDs can be separated by spaces. Each mod is saved as a .zip in /Download/DwarfDroid.</string>
     <string name="download_mods_hint">Workshop ID(s) — space-separated</string>
@@ -245,38 +238,6 @@ In the cloud: %2$s
     <string name="uiscale_label">Interface scale</string>
     <string name="uiscale_hint">Enlarges the game\u2019s interface and letters. Written into the game\u2019s own settings before each start, so it replaces the interface size set in the game\u2019s menu. At 1280×720 the game has these three sizes.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL over GLES — for Mali and other non-Adreno GPUs)</string>
-    <!-- GOG download -->
-    <string name="nav_gog_login">Sign in to GOG</string>
-    <string name="gog_login_note">Sign in with your GOG e-mail and password. Signing in through a linked account does not complete inside an app — if that is how you normally log in, set a GOG password first: gog.com → Sign in → Password reset.</string>
-    <string name="gog_disclaimer_title">Disclaimer</string>
-    <string name="gog_disclaimer_text">DwarfDroid never sees your password — you type it on GOG\'s own page. The access token is kept in memory only and is gone when the app closes; the sign-in cookies stay in this app\'s private storage so you are not asked every time, and signing out clears both.</string>
-    <string name="gog_login_finishing">Completing sign-in…</string>
-    <string name="gog_login_ok">Signed in to GOG</string>
-    <string name="gog_login_failed">Sign-in failed: %1$s</string>
-    <string name="gog_user_id">User ID: %1$s</string>
-    <string name="gog_check_library">Check library</string>
-    <string name="gog_sign_out">Sign out</string>
-    <string name="gog_checking">Reading the library…</string>
-    <string name="gog_probe_owned">%1$d products owned</string>
-    <string name="gog_probe_failed">Library check failed: %1$s</string>
-    <string name="gog_download">Download</string>
-    <string name="gog_needs_all_files">Downloads go to the public Download/DwarfDroid folder, which needs All-files access. Grant it, then try again.</string>
-    <string name="gog_saved_to">Saved to Download/DwarfDroid/%1$s\n\nYou can create an instance from it now — the file stays there, so you can reinstall later without downloading again.</string>
-    <string name="gog_create_instance">Create an instance</string>
-    <string name="gog_scanning">Checking your library — %1$d of %2$d</string>
-    <string name="gog_no_game">No Prison Architect in this account — showing every game that has a Linux installer.</string>
-    <string name="gog_nothing_linux">Nothing in this account has a Linux installer.</string>
-    <string name="gog_item_installer">%1$s · %2$s</string>
-    <string name="gog_keepalive">Downloading from GOG — you can switch to other apps</string>
-    <string name="gog_download_interrupted">The download was interrupted. Tap “%1$s” again to continue.</string>
-    <string name="gog_download_failed">Download failed: %1$s</string>
-    <string name="gog_queued">Queued</string>
-    <string name="gog_downloading">Downloading…</string>
-    <string name="gog_percent">%1$d%%</string>
-    <string name="gog_install_dlc">Install</string>
-    <string name="gog_item_dlc">DLC · %1$s</string>
-    <string name="new_instance_with_dlc">%1$s + %2$d DLC</string>
-    <string name="gog_item_game">GAME · %1$s</string>
     <string name="nav_wiki">Wiki</string>
 
     <!-- Import / export screen (TransferFragment) -->
@@ -285,10 +246,10 @@ In the cloud: %2$s
     <string name="transfer_import">Import</string>
     <string name="transfer_export">Export</string>
     <string name="transfer_saves">Saves</string>
-    <string name="transfer_saves_hint">Your prisons as a zip: export them to back them up or to move them to another device. Import takes a zip exported from DwarfDroid or a zip of .prison files from the PC. Saves with the same names in this instance are replaced.</string>
-    <string name="saves_transfer_import_confirm">Import %1$s into the saves of %2$s? Saves with the same names are replaced.</string>
+    <string name="transfer_saves_hint">Your worlds (the folders in save, such as region1) as a zip: export them to back them up or to move them to another device. Import takes a zip exported from DwarfDroid or a zip of the save folder (or of single world folders) from the PC. A world with the same name in this instance is replaced as a whole.</string>
+    <string name="saves_transfer_import_confirm">Import %1$s into the saves of %2$s? Worlds with the same names are replaced.</string>
     <string name="transfer_settings">Game settings</string>
-    <string name="transfer_settings_hint">Prison Architect\'s own settings (preferences.txt and settings.txt) as a zip. Importing replaces this instance\'s game settings.</string>
+    <string name="transfer_settings_hint">Dwarf Fortress’s own settings (the .txt files of its prefs folder) as a zip. Importing replaces these files in this instance. Interface size and the drawing limit are set by the launcher at every start.</string>
     <string name="settings_transfer_import_confirm">Import %1$s into the game settings of %2$s? Its current settings are replaced.</string>
     <string name="transfer_controls">On-screen controls</string>
     <string name="transfer_controls_hint">This instance\'s on-screen controls layout as a .json file, to keep or to share. Importing replaces the layout.</string>
@@ -302,7 +263,7 @@ In the cloud: %2$s
     <string name="controls_imported">Controls layout imported into %1$s. Restart the game to use it.</string>
     <string name="controls_import_failed">Import failed: %1$s</string>
     <string name="transfer_mods">Mods</string>
-    <string name="transfer_mods_hint">Import: a mod .zip (a folder with manifest.txt) or a zipped GOG DLC installer, installed into this instance. A mod with the same folder name is replaced.</string>
+    <string name="transfer_mods_hint">Import: a mod .zip (a folder with manifest.txt), installed into this instance. A mod with the same folder name is replaced.</string>
     <string name="transfer_device">For the whole phone</string>
     <string name="transfer_device_hint">The custom Vulkan driver belongs to the phone, not to an instance.</string>
     <string name="transfer_driver_button">Custom driver</string>

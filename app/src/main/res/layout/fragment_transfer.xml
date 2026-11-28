@@ -71,7 +71,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Mods: import only. A mod zip or a zipped GOG DLC installer, through ContentInstaller (as
+        <!-- Mods: import only. A mod zip, through ContentInstaller (as
              "Install mod / DLC" in the drawer); DwarfDroid has no mod export. -->
         <com.google.android.material.card.MaterialCardView
             style="@style/AppTheme.TransferCard"

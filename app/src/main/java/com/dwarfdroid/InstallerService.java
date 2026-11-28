@@ -42,8 +42,6 @@ public class InstallerService extends Service {
     public static final String EXTRA_TASK          = "task";
     public static final String EXTRA_ZIP_PATH      = "zip_path";
     public static final String EXTRA_INSTANCE_NAME = "instance_name";
-    /** Optional String[]: GOG expansion installers to extract into the new instance after the game. */
-    public static final String EXTRA_EXTRA_INSTALLERS = "extra_installers";
 
     // Broadcasts
     public static final String BROADCAST_PROGRESS = "com.dwarfdroid.INSTALL_PROGRESS";
@@ -83,8 +81,7 @@ public class InstallerService extends Service {
                     case TASK_INSTALL_INSTANCE: {
                         String zipPath      = intent.getStringExtra(EXTRA_ZIP_PATH);
                         String instanceName = intent.getStringExtra(EXTRA_INSTANCE_NAME);
-                        String[] extras     = intent.getStringArrayExtra(EXTRA_EXTRA_INSTALLERS);
-                        installInstance(zipPath, instanceName, extras);
+                        installInstance(zipPath, instanceName);
                         break;
                     }
                     case TASK_INSTALL_DEPS:
@@ -110,8 +107,7 @@ public class InstallerService extends Service {
     // INSTALL INSTANCE FROM ZIP
     // =========================================================================
 
-    private void installInstance(String zipPath, String instanceName, String[] extraInstallers)
-            throws Exception {
+    private void installInstance(String zipPath, String instanceName) throws Exception {
         if (zipPath == null)      throw new Exception("No zip path");
         if (instanceName == null || instanceName.isEmpty()) throw new Exception("No instance name");
 
@@ -134,35 +130,22 @@ public class InstallerService extends Service {
                     + "(or delete it first).");
         }
 
-        // Two input shapes:
-        //  (1) GOG DRM-free installer(s): a single .sh, or a .zip bundling the base game + DLC .sh
-        //      installers. Extracted by GogInstallerExtractor (strips the data/noarch/game/ prefix,
-        //      merges DLC into Data/), yielding RimWorldLinux at the instance root directly.
-        //  (2) our normal RimWorld .zip: RimWorldLinux somewhere inside → extract + re-root.
-        boolean gog = GogInstallerExtractor.looksLikeGogBundle(zipFile);
-        if (gog) {
-            broadcastProgress("Extracting GOG installer(s)...");
-            GogInstallerExtractor.extract(zipFile, instanceDir,
-                    new File(storage.getCachePath()), this::broadcastProgress);
-        } else {
-            // Validate the archive BEFORE creating any folders (Zomdroid-style): it must contain the
-            // RimWorldLinux binary somewhere. Otherwise we'd extract a non-RimWorld archive and leave
-            // an orphaned instance folder that the launcher silently hides (fails isInstalled()).
-            broadcastProgress("Checking archive...");
-            if (!zipContainsEntry(zipFile, C.files.GAME_BIN)) {
-                throw new Exception(C.files.GAME_BIN + " not found in the archive — this doesn't look "
-                        + "like a Prison Architect Linux build (nor a GOG installer). Nothing was installed.");
-            }
-            instanceDir.mkdirs();
-            broadcastProgress("Extracting instance...");
-            extractZip(zipFile, instanceDir);
+        // Validate the archive BEFORE creating any folders (Zomdroid-style): it must contain the
+        // game binary somewhere. Otherwise we'd extract an unrelated archive and leave an orphaned
+        // instance folder that the launcher silently hides (fails isInstalled()).
+        broadcastProgress("Checking archive...");
+        if (!zipContainsEntry(zipFile, C.files.GAME_BIN)) {
+            throw new Exception(C.files.GAME_BIN + " not found in the archive — this doesn't look "
+                    + "like the Linux build of Dwarf Fortress. Nothing was installed.");
         }
+        instanceDir.mkdirs();
+        broadcastProgress("Extracting instance...");
+        extractZip(zipFile, instanceDir);
 
-        // Re-root: the game files may sit inside a wrapper folder (e.g. "game/RimWorldLinux") at any
-        // depth. Find RimWorldLinux and lift its folder's contents to the instance top, dropping the
+        // Re-root: the game files may sit inside a wrapper folder (e.g. "game/dwarfort") at any
+        // depth. Find the binary and lift its folder's contents to the instance top, dropping the
         // wrappers, so isInstalled() (which checks the root) passes. If it's somehow missing after
         // extraction, delete the whole instance dir — never leave an orphaned, hidden instance.
-        // (GOG extraction already lands RimWorldLinux at the root, so this is a no-op there.)
         File bin = new File(instanceDir, C.files.GAME_BIN);
         if (!bin.exists()) {
             File found = findFile(instanceDir, C.files.GAME_BIN);
@@ -179,26 +162,9 @@ public class InstallerService extends Service {
         }
         bin.setExecutable(true);
 
-        // Expansion installers handed over with the game (the GOG downloader sends every DLC already
-        // on the phone). Their payload is game-relative, so they go into the instance root now that
-        // the game is in place - the same thing the install screen does for an existing instance. A
-        // broken one fails the whole install and removes the instance: a half-extracted DLC would
-        // break the game in ways far harder to trace.
-        if (extraInstallers != null) {
-            for (String path : extraInstallers) {
-                java.io.File dlc = new java.io.File(path);
-                try {
-                    if (!dlc.isFile()) throw new java.io.IOException("file not found");
-                    broadcastProgress("Adding " + dlc.getName() + "...");
-                    GogInstallerExtractor.extract(dlc, instanceDir,
-                            new java.io.File(storage.getCachePath()), this::broadcastProgress);
-                } catch (Exception e) {
-                    deleteDir(instanceDir);
-                    throw new Exception("Could not add " + dlc.getName() + ": " + e.getMessage()
-                            + ". Nothing was installed.");
-                }
-            }
-        }
+        // A zip of the plain Steam folder lacks the x86_64 SDL2, SDL2_image and libpng12 the game
+        // needs; add the launcher's copies. Archives that already carry them keep their own.
+        DwarfFortressLibs.install(getApplicationContext(), instanceDir, this::broadcastProgress);
 
         // One-time load-time optimization: the GOG .dat archives are solid RARs that the game
         // unpacks with its embedded unrar on EVERY launch (~46 s under box64 on a Snapdragon
@@ -229,11 +195,13 @@ public class InstallerService extends Service {
                 new com.dwarfdroid.game.GameInstance(instanceName).missingCoreFiles();
         if (!missing.isEmpty()) {
             broadcastDone(false, "Instance '" + instanceName + "' is INCOMPLETE — this copy of the game "
-                    + "is missing: " + String.join(", ", missing) + ". RimWorld can't start without the "
-                    + "base game content (Data/Core). Use a complete copy — the in-app Download gives a "
-                    + "clean one.");
+                    + "is missing: " + String.join(", ", missing) + ". The game can't start without "
+                    + "them. Use a complete copy — the Steam download on the Game tab gives a clean one.");
             return;
         }
+
+        // A zip of the whole Steam folder carries sources, plugins and texts the game never uses.
+        DwarfFortressCleanup.removeUnneeded(instanceDir, this::broadcastProgress);
 
         broadcastProgress("Instance installed.");
         broadcastDone(true, "Instance '" + instanceName + "' installed — ready to launch");
@@ -449,18 +417,10 @@ public class InstallerService extends Service {
     // =========================================================================
 
     public static void startInstallInstance(Context ctx, String zipPath, String instanceName) {
-        startInstallInstance(ctx, zipPath, instanceName, null);
-    }
-
-    /** @param extraInstallers GOG expansion installers to add after the game; null or empty for none. */
-    public static void startInstallInstance(Context ctx, String zipPath, String instanceName,
-                                            String[] extraInstallers) {
         Intent i = new Intent(ctx, InstallerService.class);
         i.putExtra(EXTRA_TASK, TASK_INSTALL_INSTANCE);
         i.putExtra(EXTRA_ZIP_PATH, zipPath);
         i.putExtra(EXTRA_INSTANCE_NAME, instanceName);
-        if (extraInstallers != null && extraInstallers.length > 0)
-            i.putExtra(EXTRA_EXTRA_INSTALLERS, extraInstallers);
         ctx.startForegroundService(i);
     }
 

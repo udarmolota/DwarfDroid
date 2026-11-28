@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
  * the user leave the download screen and come back without losing the log or the "still downloading"
  * state — and gives a single place to cancel the running download.
  *
- * It is the {@link SteamDownloadSpike.Listener} (game + DLC) AND {@link SteamAnonModDownloader.Listener}
+ * It is the {@link SteamDownloadSpike.Listener} (the game) AND {@link SteamAnonModDownloader.Listener}
  * (anonymous mods) passed to the downloaders, so all their callbacks land here first, then forward to
  * the attached view.
  */

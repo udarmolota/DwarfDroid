@@ -40,12 +40,6 @@ public class InstallContentFragment extends Fragment {
     /** True while the spinner carries the "choose an instance" prompt at index 0. */
     private boolean hasInstancePrompt;
 
-    /**
-     * Optional navigation argument: the absolute path of a DLC installer to add, so the screen opens
-     * with the file already chosen. Used by the GOG downloader, which hands over what it fetched.
-     */
-    public static final String ARG_PRESELECTED_FILE = "preselected_file";
-
     private final ActivityResultLauncher<String[]> picker =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri == null) return;
@@ -70,19 +64,6 @@ public class InstallContentFragment extends Fragment {
         Button btnPick = v.findViewById(R.id.btn_install_pick);
         Button btnGo   = v.findViewById(R.id.btn_install_go);
 
-        // Opened with the file already chosen (see ARG_PRESELECTED_FILE). The picker is archive-only
-        // and most explorers will not show it a bare GOG .sh, but a path we produced ourselves never
-        // goes through the picker.
-        String preselected = getArguments() == null
-                ? null : getArguments().getString(ARG_PRESELECTED_FILE);
-        if (preselected != null && !preselected.isEmpty()) {
-            java.io.File chosen = new java.io.File(preselected);
-            if (chosen.isFile()) {
-                selectedZip = android.net.Uri.fromFile(chosen);
-                tvFile.setText(chosen.getName());
-            }
-        }
-
         GameInstanceManager.requireSingleton().reload();
         instances = GameInstanceManager.requireSingleton().getInstances();
         List<String> names = new ArrayList<>();
@@ -105,7 +86,7 @@ public class InstallContentFragment extends Fragment {
         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spInstance.setAdapter(a);
 
-        // Mod/DLC .zip, or a zip wrapping a GOG DLC .sh installer (ContentInstaller sniffs and routes it).
+        // A mod .zip.
         btnPick.setOnClickListener(x -> picker.launch(com.dwarfdroid.C.mime.GAME_ARCHIVE));
 
         btnGo.setOnClickListener(x -> {

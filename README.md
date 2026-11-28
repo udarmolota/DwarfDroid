@@ -9,8 +9,10 @@ by or affiliated with Bay 12 Games or Kitfox Games.
 ## State
 
 Early. On the one phone it has been tried on (Galaxy S25 Ultra) the game starts, draws, takes
-touch and keyboard input, plays sound and exits back to the launcher. An instance is made from a
-zip of the game folder.
+touch and keyboard input, plays sound and exits back to the launcher. An instance is made either
+by downloading the game from the player's own Steam account (the Game tab of the bottom bar:
+app 975370, depots 975371 for the shared data and 975373 for the Linux binaries, newest public
+build) or from a zip of the game folder.
 
 The launcher itself is still [PriDroid](https://github.com/udarmolota/pridroid) 0.1.5 under a new
 name: most screens, texts and settings were written for Prison Architect and have not been
@@ -28,8 +30,9 @@ Android app process, so the game runs as a separate process (`libdwarfdroid_exec
 - touch, on-screen buttons and keys go the other way, as SDL events in the same shared memory;
 - the game's FMOD outputs through a small ALSA shim on top of AAudio.
 
-The game needs two x86_64 libraries that are not bundled yet, SDL2_image and libpng12; for now
-they go into the game folder.
+The game needs three x86_64 libraries that its Steam depots do not ship: SDL2, SDL2_image and
+libpng12. The launcher carries them (`app/src/main/assets/df_x64/`) and copies them into the game
+folder after a Steam download or a zip install, unless the folder already has them.
 
 ## Building
 

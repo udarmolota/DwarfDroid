@@ -367,11 +367,7 @@ public class GameLauncher {
      * which the game needs above 0, so the launcher's "no limit" (0) leaves it as it is.
      */
     private static void applyDwarfFortressPrefs(GameInstance gameInstance) {
-        final String game = gameInstance.getGamePath();
-        final File user = new File(game, ".local/share/Bay 12 Games/Dwarf Fortress");
-        final boolean portable = new File(game, "prefs/portable.txt").isFile()
-                || new File(user, "prefs/portable.txt").isFile();
-        final File prefs = new File(portable ? new File(game) : user, "prefs/init.txt");
+        final File prefs = new File(gameInstance.getDwarfFortressDataDir(), "prefs/init.txt");
 
         InstanceSettings s = gameInstance.settings();
         int ui = s.getUiScalePercent();

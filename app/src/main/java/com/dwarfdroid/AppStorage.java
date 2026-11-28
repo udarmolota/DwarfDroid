@@ -70,9 +70,9 @@ public class AppStorage {
     }
 
     /** Short, always-fits default instance name (stays well under the sun_path byte budget). */
-    public static final String DEFAULT_INSTANCE_NAME = "PrisonArchitect";
+    public static final String DEFAULT_INSTANCE_NAME = "DwarfFortress";
 
-    /** "PrisonArchitect", or "PrisonArchitect-2"/"-3"/... — the first name with no existing
+    /** "DwarfFortress", or "DwarfFortress-2"/"-3"/... — the first name with no existing
      *  instance directory.
      *  Shared by every screen that creates an instance (ZIP install and Steam download) so they
      *  pre-fill the same default. */

@@ -42,10 +42,10 @@ import java.util.List;
  * Every import and export in one screen (as in ValDroid, Zomdroid and RimDroid, 2026-11); in the
  * bottom bar. The instance is picked once at the top (the one played last is preselected) and each
  * card has an Import and an Export button; Import picks the file and asks once before it overwrites
- * anything. Saves and game settings are GameDataTransfer's zips of the instance's user data dir
- * (.Prison Architect); the controls layout is ControlsStorage's zip (layout and icons; a bare .json
+ * anything. Saves and game settings are GameDataTransfer's zips of Dwarf Fortress's save/ and prefs/
+ * (in the folder GameInstance.getDwarfFortressDataDir() names); the controls layout is ControlsStorage's zip (layout and icons; a bare .json
  * is taken on import as well);
- * mods are import only: a mod zip or a zipped GOG DLC installer, installed by ContentInstaller as on
+ * mods are import only: a mod zip, installed by ContentInstaller as on
  * the "Install mod / DLC" screen. The custom Vulkan driver is for the whole device and keeps its own
  * screen; the last card leads there.
  */
@@ -182,8 +182,7 @@ public class TransferFragment extends Fragment {
 
     /**
      * A mod adds to the instance (a mod already there is updated, as with "Install mod / DLC"), so no
-     * question first: ContentInstaller says what was installed. A zipped GOG DLC installer is detected
-     * and placed by its own layout.
+     * question first: ContentInstaller says what was installed.
      */
     private void importMod(@Nullable Uri uri) {
         pending = NONE;
@@ -194,7 +193,7 @@ public class TransferFragment extends Fragment {
 
     private void importData(Uri uri, GameInstance gi, String part) {
         final Context app = requireContext().getApplicationContext();
-        final File userDir = gi.getUserDataDir();
+        final File dataDir = gi.getDwarfFortressDataDir();
         new Thread(() -> {
             String msg;
             File cacheZip = new File(app.getCacheDir(), "import_data.zip");
@@ -205,7 +204,7 @@ public class TransferFragment extends Fragment {
                 int n;
                 while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
                 out.close();
-                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, userDir, new String[]{part});
+                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, dataDir, part);
                 msg = r.ok() ? app.getString(R.string.transfer_imported, android.text.TextUtils.join(" + ", r.items), gi.getName())
                         : app.getString(R.string.transfer_import_failed, r.error);
             } catch (Exception e) {
@@ -263,7 +262,7 @@ public class TransferFragment extends Fragment {
                     msg = app.getString(R.string.controls_exported);
                 } else {
                     String part = what == SAVES ? GameDataTransfer.SAVES : GameDataTransfer.CONFIG;
-                    GameDataTransfer.Result r = GameDataTransfer.export(gi.getUserDataDir(), out, new String[]{part});
+                    GameDataTransfer.Result r = GameDataTransfer.export(gi.getDwarfFortressDataDir(), out, part);
                     msg = r.ok() ? app.getString(R.string.transfer_exported, android.text.TextUtils.join(" + ", r.items),
                             (int) (r.bytes / 1024))
                             : app.getString(R.string.transfer_export_failed,
