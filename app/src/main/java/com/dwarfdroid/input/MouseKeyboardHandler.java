@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import com.dwarfdroid.GameActivity;
+import com.dwarfdroid.controls.InputControlsView;
 
 /**
  * Physical keyboard + mouse support. RimWorld is a native mouse+keyboard (SDL) game, so hardware

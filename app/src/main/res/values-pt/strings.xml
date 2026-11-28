@@ -221,27 +221,6 @@ Na nuvem: %2$s
     <string name="clear">Limpar</string>
 
     <!-- Gamepad button remapper -->
-    <string name="gamepad_mapper_settings_btn">Mapeamento do controle</string>
-    <string name="gamepad_mapper_title">Mapeamento do controle</string>
-    <string name="gamepad_mapper_instructions">Corrija um controle com os botões trocados. Toque em Começar e depois pressione o botão físico que quiser para cada ação.</string>
-    <string name="gamepad_mapper_start">Começar</string>
-    <string name="gamepad_mapper_reset">Restaurar padrões</string>
-    <string name="gamepad_mapper_reset_done">Mapeamento restaurado</string>
-    <string name="gamepad_mapper_step">Pressione o botão para:\n%1$s</string>
-    <string name="gamepad_mapper_done">Mapeamento salvo</string>
-    <string name="gamepad_mapper_dup">Já está mapeado: pressione outro botão</string>
-    <string-array name="gamepad_mapper_labels">
-        <item>A — Clique esquerdo</item>
-        <item>B — Escape</item>
-        <item>X — Clique direito</item>
-        <item>Y — R (girar)</item>
-        <item>LB — Afastar</item>
-        <item>RB — Aproximar</item>
-        <item>Select — Mostrar/ocultar teclado</item>
-        <item>Start — Pausa (Space)</item>
-        <item>L3 — Shift</item>
-        <item>R3 — Mostrar/ocultar controles</item>
-    </string-array>
     <string name="uiscale_label">Escala da interface</string>
     <string name="uiscale_hint">Aumenta a interface e as fontes do próprio Prison Architect — o jogo não tem essa opção. Funciona junto com a resolução de renderização: aumente as duas na mesma proporção e a interface mantém o tamanho, apenas mais nítida.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL sobre GLES — para Mali e outras GPUs que não sejam Adreno)</string>
@@ -339,4 +318,30 @@ Na nuvem: %2$s
     <!-- "What's new" (LauncherFragment.maybeShowReleaseNotes) -->
     <string name="release_notes_title">Novidades da v%1$s</string>
     <string name="release_notes_body">– Painel de desempenho\nConfigurações → Fluidez → Exibição no jogo: Desligado, Apenas FPS ou Painel de info.\n\n– Ícones nos botões na tela\nCliques, velocidades 1–3, girar, pausa, menu, teclado e mostrar/ocultar controles agora têm imagens em vez de letras. Os layouts que você já salvou também os recebem; botões que você renomeou mantêm seu texto.\n\n– Uma só tela para importar e exportar\n\n– Relatar um problema agora tem sua própria tela\n\n– Renderizador NG-GL4ES atualizado, com correções e ganhos de velocidade do Zomdroid</string>
+
+    <!-- On-screen controls editor, from OxyDroid -->
+    <string name="control_element_icon_from_pack">De um pacote…</string>
+    <string name="control_element_no_label">Sem rótulo</string>
+    <string name="control_element_no_outline">Sem moldura</string>
+    <string name="controls_editor_default_loaded">Layout padrão carregado</string>
+    <string name="editor_layout_default">Layout padrão</string>
+    <string name="editor_move_toolbar">Arraste para mover a barra</string>
+    <string name="icon_packs_applied">%1$d botões de %2$s ganharam ícones</string>
+    <string name="icon_packs_applied_none">Nenhum botão deste layout corresponde a uma imagem do pacote</string>
+    <string name="icon_packs_apply">Aplicar</string>
+    <string name="icon_packs_apply_confirm">Colocar o pacote «%1$s» no layout de %2$s? Os botões para os quais ele tem imagem a recebem no lugar do ícone ou texto atual.</string>
+    <string name="icon_packs_apply_failed">Não foi possível alterar o layout</string>
+    <string name="icon_packs_builtin">embutido</string>
+    <string name="icon_packs_count">%1$d imagens</string>
+    <string name="icon_packs_delete">Excluir</string>
+    <string name="icon_packs_delete_confirm">Excluir o pacote «%1$s»? Os botões que já mostram as imagens dele as mantêm.</string>
+    <string name="icon_packs_format">Um conjunto de imagens PNG: quadradas, de 256 a 512 pixels, com fundo transparente. A cor não importa: o botão pinta a imagem com a própria cor (para manter as cores das imagens, adicione um pack.json com \"tint\": false). Os nomes dos arquivos dizem qual botão recebe qual imagem quando o pacote é aplicado a um layout: %1$s. Qualquer outra imagem do zip também é importada e pode ser posta num botão à mão no editor. Compacte os arquivos em um zip e toque em Importar.</string>
+    <string name="icon_packs_howto">Como fazer seu próprio pacote</string>
+    <string name="icon_packs_import">Importar um pacote (zip)</string>
+    <string name="icon_packs_import_failed">Não foi possível importar o pacote: %1$s</string>
+    <string name="icon_packs_imported">Pacote «%1$s» importado: %2$d imagens</string>
+    <string name="icon_packs_instance">Instância</string>
+    <string name="icon_packs_note">Imagens para todos os botões na tela de uma vez, como um pacote, em vez de um por um. Escolha a instância e toque em Aplicar ao lado de um pacote; botões para os quais o pacote não tem imagem mantêm o texto.</string>
+    <string name="icon_packs_title">Pacotes de ícones</string>
+    <string name="nav_icon_packs">Ícones dos botões</string>
 </resources>

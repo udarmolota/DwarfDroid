@@ -36,6 +36,33 @@ is licensed under the MIT License. The author may reuse it in her other projects
 (e.g. Zomdroid) and others may reuse it too, provided the copyright notice is preserved.
 MIT is GPL-compatible, so this does not affect the GPL-3.0 status of the rest of DwarfDroid.
 
+The on-screen controls (app/src/main/java/com/dwarfdroid/controls/), their editor
+(app/src/main/java/com/dwarfdroid/ControlsEditorActivity.java) and the icon pack screen
+(app/src/main/java/com/dwarfdroid/fragments/IconPacksFragment.java) were carried over
+from OxyDroid, where they are derived from Zomdroid
+(https://github.com/udarmolota/zomdroid, a fork of liamelui's Zomdroid), MIT licence.
+Original Zomdroid code Copyright (c) 2025 liamelui; touchpad, radial menu, scroll
+bar, mouse and WASD sticks and later changes Copyright (c) 2025-2026 udarmolota and
+contributors.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
 --- Native (bundled .so / linked / git submodules) ---
 
 box64                  MIT License          Copyright (c) 2020 ptitSeb
@@ -126,6 +153,10 @@ ICONS
 Donate icon (app/src/main/res/drawable/ic_donate.xml): "Donate" by Edward Boatman
 from the Noun Project, licensed under CC BY 3.0.
 https://thenounproject.com/icon/donate-285/
+
+On-screen control icon pack (app/src/main/assets/control_icon_packs/rimdroid_default/):
+"RimDroid", original artwork made for RimDroid by the same author, dedicated to the
+public domain under CC0 1.0 (its LICENSE.txt). No game artwork was used.
 
 The Android robot in the app icon is reproduced from work created and shared by
 Google and used according to terms described in the Creative Commons 3.0

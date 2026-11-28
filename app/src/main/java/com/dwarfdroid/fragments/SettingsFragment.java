@@ -341,16 +341,7 @@ public class SettingsFragment extends Fragment {
             }, "rd-gpu-detect").start();
         });
 
-        // --- Edit on-screen controls ---
-        view.findViewById(R.id.btn_edit_controls).setOnClickListener(v -> {
-            android.content.Intent i = new android.content.Intent(requireContext(), com.dwarfdroid.ControlsEditorActivity.class);
-            i.putExtra(com.dwarfdroid.ControlsEditorActivity.EXTRA_INSTANCE_NAME, instanceName);
-            startActivity(i);
-        });
-
-        // --- Gamepad button mapping (fix swapped/inverted controllers) ---
-        view.findViewById(R.id.btn_gamepad_mapper).setOnClickListener(v ->
-            startActivity(new android.content.Intent(requireContext(), com.dwarfdroid.GamepadMapperActivity.class)));
+        // The on-screen controls editor is in the launcher's left menu (it asks for the instance).
 
         // --- Render resolution (Video card): full-screen buffers keep the phone's aspect ratio and
         // are scaled to the whole display. DwarfDroid intentionally offers <720-line modes: unlike

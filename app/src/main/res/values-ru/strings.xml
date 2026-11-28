@@ -229,27 +229,6 @@
     <string name="clear">Очистить</string>
 
     <!-- Gamepad button remapper -->
-    <string name="gamepad_mapper_settings_btn">Раскладка геймпада</string>
-    <string name="gamepad_mapper_title">Раскладка геймпада</string>
-    <string name="gamepad_mapper_instructions">Настройка контроллера с перепутанными кнопками. Нажми «Начать», затем нажимай нужную физическую кнопку для каждого действия.</string>
-    <string name="gamepad_mapper_start">Начать</string>
-    <string name="gamepad_mapper_reset">Сбросить по умолчанию</string>
-    <string name="gamepad_mapper_reset_done">Раскладка сброшена</string>
-    <string name="gamepad_mapper_step">Нажми кнопку для:\n%1$s</string>
-    <string name="gamepad_mapper_done">Раскладка сохранена</string>
-    <string name="gamepad_mapper_dup">Уже назначено — нажми другую кнопку</string>
-    <string-array name="gamepad_mapper_labels">
-        <item>A — Левый клик</item>
-        <item>B — Escape</item>
-        <item>X — Правый клик</item>
-        <item>Y — R (поворот)</item>
-        <item>LB — Отдалить</item>
-        <item>RB — Приблизить</item>
-        <item>Select — Показать/скрыть клавиатуру</item>
-        <item>Start — Пауза (Space)</item>
-        <item>L3 — Shift</item>
-        <item>R3 — Показать/скрыть кнопки</item>
-    </string-array>
     <string name="uiscale_label">Масштаб интерфейса</string>
     <string name="uiscale_hint">Увеличивает собственный интерфейс и шрифты Prison Architect — у самой игры такой настройки нет. Работает в паре с разрешением рендера: поднимите оба во столько же раз — интерфейс останется того же размера, но станет чётче.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL через GLES — для Mali и других не-Adreno)</string>
@@ -347,4 +326,30 @@
     <!-- "What's new" (LauncherFragment.maybeShowReleaseNotes) -->
     <string name="release_notes_title">Что нового в v%1$s</string>
     <string name="release_notes_body">– Инфо-панель производительности\nНастройки → Частота кадров → Показ в игре: Выкл, Только FPS или Инфо-панель.\n\n– Иконки на экранных кнопках\nНа кликах, скоростях 1–3, повороте, паузе, меню, клавиатуре и кнопке скрытия управления теперь картинки вместо букв. Сохранённые раскладки тоже их получат; кнопки, которые вы переименовали, сохранят ваш текст.\n\n– Один экран для импорта и экспорта\n\n– «Сообщить об ошибке» теперь отдельный экран\n\n– Обновлённый рендерер NG-GL4ES с исправлениями и ускорениями из Zomdroid</string>
+
+    <!-- On-screen controls editor, from OxyDroid -->
+    <string name="control_element_icon_from_pack">Из набора…</string>
+    <string name="control_element_no_label">Без подписи</string>
+    <string name="control_element_no_outline">Без рамки</string>
+    <string name="controls_editor_default_loaded">Загружена раскладка по умолчанию</string>
+    <string name="editor_layout_default">Раскладка по умолчанию</string>
+    <string name="editor_move_toolbar">Потяните, чтобы передвинуть панель</string>
+    <string name="icon_packs_applied">Иконки получили кнопок: %1$d (%2$s)</string>
+    <string name="icon_packs_applied_none">Ни одна кнопка этой раскладки не подходит к картинкам набора</string>
+    <string name="icon_packs_apply">Применить</string>
+    <string name="icon_packs_apply_confirm">Поставить набор «%1$s» на раскладку инстанса %2$s? Кнопки, для которых в наборе есть картинка, получат её вместо текущей иконки или текста.</string>
+    <string name="icon_packs_apply_failed">Не удалось изменить раскладку</string>
+    <string name="icon_packs_builtin">встроенный</string>
+    <string name="icon_packs_count">Картинок: %1$d</string>
+    <string name="icon_packs_delete">Удалить</string>
+    <string name="icon_packs_delete_confirm">Удалить набор «%1$s»? На кнопках, где он уже стоит, иконки останутся.</string>
+    <string name="icon_packs_format">Набор картинок PNG: квадратные, от 256 до 512 пикселей, на прозрачном фоне. Цвет не важен: кнопка красит картинку в свой цвет (чтобы сохранить цвета картинок, добавьте pack.json с \"tint\": false). Имена файлов говорят, какая кнопка какую картинку получит, когда набор применяют к раскладке: %1$s. Любые другие картинки из zip тоже импортируются, их можно поставить на кнопку вручную в редакторе. Упакуйте файлы в zip и нажмите «Импорт».</string>
+    <string name="icon_packs_howto">Как сделать набор самому</string>
+    <string name="icon_packs_import">Импортировать набор (zip)</string>
+    <string name="icon_packs_import_failed">Не удалось импортировать набор: %1$s</string>
+    <string name="icon_packs_imported">Набор «%1$s» импортирован: картинок %2$d</string>
+    <string name="icon_packs_instance">Инстанс</string>
+    <string name="icon_packs_note">Картинки сразу на все экранные кнопки, набором, а не по одной. Выбери инстанс и нажми «Применить» у набора; кнопки, для которых в наборе нет картинки, остаются с текстом.</string>
+    <string name="icon_packs_title">Наборы иконок</string>
+    <string name="nav_icon_packs">Иконки кнопок</string>
 </resources>

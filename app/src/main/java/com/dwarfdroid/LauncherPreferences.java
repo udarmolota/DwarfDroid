@@ -217,21 +217,6 @@ public class LauncherPreferences {
         return getRenderScalePercent() / 100f;
     }
 
-    // --- On-screen controls layout (JSON, see com.dwarfdroid.input) ---
-
-    @Nullable
-    public String getControlsJson() {
-        return prefs.getString("input_controls", null);
-    }
-
-    public void setControlsJson(String json) {
-        prefs.edit().putString("input_controls", json).apply();
-    }
-
-    public void clearControlsJson() {
-        prefs.edit().remove("input_controls").apply();
-    }
-
     // --- Theme mode (System / Light / Dark) ---
     // Stores an AppCompatDelegate.MODE_NIGHT_* constant; applied in DwarfDroidApplication.onCreate.
 

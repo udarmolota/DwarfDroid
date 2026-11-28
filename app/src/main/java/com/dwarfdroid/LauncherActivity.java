@@ -31,6 +31,7 @@ import com.dwarfdroid.game.GameInstanceManager;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 public class LauncherActivity extends AppCompatActivity {
@@ -102,6 +103,16 @@ public class LauncherActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.action_install_content) {
                 navController.navigate(R.id.action_open_install);   // dedicated install page (instance + type + file)
+                return true;
+            } else if (id == R.id.action_edit_controls) {
+                chooseInstanceThen(gi -> {
+                    Intent i = new Intent(this, ControlsEditorActivity.class);
+                    i.putExtra(ControlsEditorActivity.EXTRA_INSTANCE_NAME, gi.getName());
+                    startActivity(i);
+                });
+                return true;
+            } else if (id == R.id.action_icon_packs) {
+                navController.navigate(R.id.action_open_icon_packs);   // icon packs for the on-screen buttons
                 return true;
             } else if (id == R.id.action_custom_driver) {
                 navController.navigate(R.id.action_open_custom_driver);   // device-global custom Vulkan driver import
@@ -456,4 +467,20 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
+
+    /** Ask which instance to act on (skips the dialog when there's only one), then continue. */
+    private void chooseInstanceThen(java.util.function.Consumer<GameInstance> cont) {
+        GameInstanceManager mgr = GameInstanceManager.requireSingleton();
+        mgr.reload();
+        // Keep the displayed names and targets paired even if another screen reloads the manager.
+        List<GameInstance> all = new ArrayList<>(mgr.getInstances());
+        if (all.isEmpty()) { toast(getString(R.string.controls_need_instance)); return; }
+        if (all.size() == 1) { cont.accept(all.get(0)); return; }
+        String[] names = new String[all.size()];
+        for (int i = 0; i < all.size(); i++) names[i] = all.get(i).getName();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.controls_which_instance)
+                .setItems(names, (d, which) -> cont.accept(all.get(which)))
+                .show();
+    }
 }

@@ -245,18 +245,7 @@ public class InstanceSettings {
         return getRenderScalePercent() / 100f;
     }
 
-    // --- On-screen controls layout (per-instance JSON) ---
-    public String getControlsJson() {
-        return p.getString(pfx + "controls", global.getControlsJson());
-    }
-
-    public void setControlsJson(String json) {
-        p.edit().putString(pfx + "controls", json).apply();
-    }
-
-    public void clearControlsJson() {
-        p.edit().remove(pfx + "controls").apply();
-    }
+    // The on-screen controls layout is a file in the instance's folder (controls/ControlsStorage).
 
     /** Remove all stored keys for an instance (call when the instance is deleted). */
     public static void delete(String instanceName) {

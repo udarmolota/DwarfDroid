@@ -27,7 +27,7 @@ import com.dwarfdroid.LauncherPreferences;
 import com.dwarfdroid.R;
 import com.dwarfdroid.game.GameInstance;
 import com.dwarfdroid.game.GameInstanceManager;
-import com.dwarfdroid.input.InputControlsView;
+import com.dwarfdroid.controls.ControlsStorage;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -43,7 +43,8 @@ import java.util.List;
  * bottom bar. The instance is picked once at the top (the one played last is preselected) and each
  * card has an Import and an Export button; Import picks the file and asks once before it overwrites
  * anything. Saves and game settings are GameDataTransfer's zips of the instance's user data dir
- * (.Prison Architect); the controls layout is the instance's bare controls JSON (InstanceSettings);
+ * (.Prison Architect); the controls layout is ControlsStorage's zip (layout and icons; a bare .json
+ * is taken on import as well);
  * mods are import only: a mod zip or a zipped GOG DLC installer, installed by ContentInstaller as on
  * the "Install mod / DLC" screen. The custom Vulkan driver is for the whole device and keeps its own
  * screen; the last card leads there.
@@ -58,7 +59,8 @@ public class TransferFragment extends Fragment {
     private static final String STATE_INSTANCE = "pending_instance";
 
     private static final String[] ZIP_TYPES = {"application/zip", "application/x-zip-compressed", "application/octet-stream"};
-    private static final String[] JSON_TYPES = {"application/json", "text/plain", "application/octet-stream"};
+    private static final String[] LAYOUT_TYPES = {"application/zip", "application/x-zip-compressed",
+            "application/json", "text/plain", "application/octet-stream"};
 
     private Spinner spInstance;
     private final List<GameInstance> instances = new ArrayList<>();
@@ -73,8 +75,6 @@ public class TransferFragment extends Fragment {
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::importMod);
     private final ActivityResultLauncher<String> exportZip =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), this::export);
-    private final ActivityResultLauncher<String> exportJson =
-            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), this::export);
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -156,7 +156,7 @@ public class TransferFragment extends Fragment {
         pending = what;
         pendingInstance = gi.getName();
         if (what == MODS) pickMod.launch(com.dwarfdroid.C.mime.GAME_ARCHIVE);
-        else pickImport.launch(what == CONTROLS ? JSON_TYPES : ZIP_TYPES);
+        else pickImport.launch(what == CONTROLS ? LAYOUT_TYPES : ZIP_TYPES);
     }
 
     /** Importing overwrites what the instance has: asked once, a stray tap must not do it. */
@@ -218,17 +218,14 @@ public class TransferFragment extends Fragment {
         }, "data-import").start();
     }
 
-    /** A layout is the instance's controls JSON; it must parse before it replaces the current one. */
+    /** A layout zip (or a bare layout .json); it must parse before it replaces the current one. */
     private void importControls(Uri uri, String instance) {
         final Context app = requireContext().getApplicationContext();
         new Thread(() -> {
             String msg;
             try (InputStream in = app.getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new java.io.IOException("cannot open the file");
-                String json = new String(readAll(in), StandardCharsets.UTF_8);
-                // Rejects garbage files before they replace a working layout.
-                new com.google.gson.Gson().fromJson(json, com.google.gson.JsonElement.class);
-                new InstanceSettings(instance).setControlsJson(json);
+                ControlsStorage.importLayout(in, instance);
                 msg = app.getString(R.string.controls_imported, instance);
             } catch (Exception e) {
                 msg = app.getString(R.string.controls_import_failed,
@@ -248,8 +245,7 @@ public class TransferFragment extends Fragment {
         String kind = what == SAVES ? "saves" : what == SETTINGS ? "settings" : "controls";
         String base = "dwarfdroid_" + kind + "_" + gi.getName().replaceAll("[^A-Za-z0-9._-]", "_") + "_"
                 + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date());
-        if (what == CONTROLS) exportJson.launch(base + ".json");
-        else exportZip.launch(base + ".zip");
+        exportZip.launch(base + ".zip");
     }
 
     private void export(@Nullable Uri uri) {
@@ -263,7 +259,7 @@ public class TransferFragment extends Fragment {
             try (OutputStream out = app.getContentResolver().openOutputStream(uri)) {
                 if (out == null) throw new java.io.IOException("cannot open the file");
                 if (what == CONTROLS) {
-                    out.write(layoutJson(app, gi.getName()).getBytes(StandardCharsets.UTF_8));
+                    ControlsStorage.exportZip(app, gi.getName(), out);
                     msg = app.getString(R.string.controls_exported);
                 } else {
                     String part = what == SAVES ? GameDataTransfer.SAVES : GameDataTransfer.CONFIG;
@@ -278,15 +274,6 @@ public class TransferFragment extends Fragment {
             }
             toastLater(msg);
         }, "transfer-export").start();
-    }
-
-    /** The instance's layout; InstanceSettings falls back to the global one, then the bundled default. */
-    private static String layoutJson(Context app, String instance) throws java.io.IOException {
-        String json = new InstanceSettings(instance).getControlsJson();
-        if (json != null && !json.trim().isEmpty()) return json;
-        try (InputStream in = app.getAssets().open(InputControlsView.DEFAULT_ASSET)) {
-            return new String(readAll(in), StandardCharsets.UTF_8);
-        }
     }
 
     // ---- helpers ----

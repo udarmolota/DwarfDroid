@@ -107,4 +107,12 @@
     <action android:id="@+id/action_open_bug_report"
         app:destination="@id/bug_report_fragment" />
 
+    <fragment
+        android:id="@+id/icon_packs_fragment"
+        android:name="com.dwarfdroid.fragments.IconPacksFragment"
+        android:label="@string/nav_icon_packs" />
+
+    <action android:id="@+id/action_open_icon_packs"
+        app:destination="@id/icon_packs_fragment" />
+
 </navigation>

@@ -260,10 +260,11 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     private android.view.ScaleGestureDetector scaleDetector;
     private boolean scaling = false;
     private boolean prefsPinned = false;   // Prefs.xml resolution is pinned ONCE per launch (not per surface-change → no ping-pong)
-    private com.dwarfdroid.input.InputControlsView controls;
-    private boolean fpsEnabled;                       // painted by InputControlsView; never affects layout
+    private com.dwarfdroid.controls.InputControlsView controls;
+    private HudView hud;                              // FPS counter and performance bar, over the controls
+    private boolean fpsEnabled;                       // painted by HudView; never affects layout
     private long fpsLastCount = 0, fpsLastTimeMs = 0;  // for computing the per-second delta
-    // Full performance bar (LauncherPreferences.HUD_FULL): also painted by InputControlsView. Its
+    // Full performance bar (LauncherPreferences.HUD_FULL): also painted by HudView. Its
     // numbers read /proc, sysfs and the battery, so they are sampled off the UI thread.
     private PerfBar perfBar;
     private PerfSampler perfSampler;
@@ -433,7 +434,10 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         surfaceView.getHolder().addCallback(this);
 
         scaleDetector = new android.view.ScaleGestureDetector(this, new ScaleListener());
-        controls = new com.dwarfdroid.input.InputControlsView(this, renderScale, instanceName);
+        controls = new com.dwarfdroid.controls.InputControlsView(this);
+        controls.setInstanceName(instanceName);   // before layout: the layout is read on the first size change
+        controls.setRenderScale(renderScale);
+        controls.setKeyboardToggleListener(this::toggleSoftKeyboard);
         gamepad = new com.dwarfdroid.input.GamepadHandler(this, controls);
         mouseKb = new com.dwarfdroid.input.MouseKeyboardHandler(controls);
 
@@ -445,6 +449,9 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         root.addView(controls, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         controls.setGameRect(boxLeft, boxTop, boxW, boxH);   // so cursor/tap map into the game rect
+        hud = new HudView(this);
+        root.addView(hud, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         if (!smokeTest) {
             loadingStartedMs = android.os.SystemClock.elapsedRealtime();
@@ -507,12 +514,13 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             surfaceView.setPointerIcon(nullIcon);
         }
 
-        // Paint FPS into the controls canvas. A separate TextView used to trigger an additional
-        // root layout pass after launch and was implicated in the PA pointer Y-offset report.
+        // FPS is painted by HudView, which is in the layout from the start. A TextView added later
+        // used to trigger an additional root layout pass after launch and was implicated in the PA
+        // pointer Y-offset report.
         int hudMode = LauncherPreferences.getSingleton() != null
                 ? LauncherPreferences.getSingleton().getHudMode() : LauncherPreferences.HUD_OFF;
         fpsEnabled = hudMode == LauncherPreferences.HUD_FPS;
-        controls.setFpsEnabled(fpsEnabled);
+        hud.setFpsEnabled(fpsEnabled);
         if (hudMode == LauncherPreferences.HUD_FULL) {
             // First segment names the graphics path: VK = Zink (OpenGL on Vulkan), GL = NG-GL4ES.
             LauncherPreferences.Renderer r = instanceName != null
@@ -524,7 +532,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             perfThread = new android.os.HandlerThread("PerfOverlay");
             perfThread.start();
             perfHandler = new android.os.Handler(perfThread.getLooper());
-            controls.setPerfBar(perfBar);
+            hud.setPerfBar(perfBar);
         }
         setContentView(root);
         hideSystemBars();   // after setContentView — the decor view / insets controller now exist
@@ -852,7 +860,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     // === FPS overlay: poll the native presented-frame counter once a second ===
     private final Runnable fpsTick = new Runnable() {
         @Override public void run() {
-            if (!fpsEnabled || controls == null) return;
+            if (!fpsEnabled || hud == null) return;
             long now = android.os.SystemClock.elapsedRealtime();
             long count;
             try { count = nativeGetFrameCount(); }
@@ -862,7 +870,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
                 long dMs = now - fpsLastTimeMs;
                 if (dMs > 0) {
                     int fps = (int) Math.round(dFrames * 1000.0 / dMs);
-                    controls.setFpsValue(fps);
+                    hud.setFpsValue(fps);
                 }
             }
             fpsLastCount = count;
@@ -880,9 +888,9 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             catch (UnsatisfiedLinkError e) { frames = -1; }   // native not ready yet: no FPS this time
             final PerfSampler.Stats stats = perfSampler.sample(frames);
             ui.post(() -> {
-                if (perfBar == null || controls == null) return;
+                if (perfBar == null || hud == null) return;
                 perfBar.setStats(stats);
-                controls.postInvalidateOnAnimation();
+                hud.postInvalidateOnAnimation();
             });
             perfHandler.postDelayed(this, 1000);
         }
@@ -940,7 +948,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         boolean pad = isGamepadConnected();
         if (pad == lastPadConnected) return;
         lastPadConnected = pad;
-        if (controls != null) controls.setControlsHidden(pad);
+        if (controls != null) controls.setOverlayHidden(pad);
     }
 
     private boolean isGamepadConnected() {

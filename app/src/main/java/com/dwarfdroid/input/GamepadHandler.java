@@ -6,6 +6,8 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import com.dwarfdroid.controls.InputControlsView;
+
 import java.util.EnumSet;
 
 /**
@@ -14,7 +16,7 @@ import java.util.EnumSet;
  * the controller onto DwarfDroid's existing MNK injection: the same {@link InputControlsView} cursor
  * + {@link Binding} actions used by the on-screen controls.
  *
- * Default LOGICAL→action mapping (the physical→logical remap lives in GamepadMapping / the mapper UI):
+ * The mapping is fixed (the button remapping screen was removed):
  *   - Right stick    -> move the cursor (analog, per-frame)        [matches the on-screen layout]
  *   - Left stick     -> camera pan (held WASD)
  *   - RB / LB        -> zoom in / out (mouse wheel, pulsed while held)
@@ -64,7 +66,6 @@ public class GamepadHandler {
     public GamepadHandler(Activity activity, InputControlsView controls) {
         this.activity = activity;
         this.controls = controls;
-        GamepadMapping.load(activity);   // physical→logical button remap (from the mapper UI), identity by default
     }
 
     // ============================= lifecycle =============================
@@ -97,7 +98,6 @@ public class GamepadHandler {
         if (e.getRepeatCount() > 0) return true;   // ignore auto-repeat; hold is managed by raw state
         final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         final int kc = e.getKeyCode();
-        // D-pad and triggers-as-keys are handled directly (not part of the remappable logical set).
         switch (kc) {
             case KeyEvent.KEYCODE_DPAD_UP:    dUp = down;    return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:  dDown = down;  return true;
@@ -107,20 +107,16 @@ public class GamepadHandler {
             case KeyEvent.KEYCODE_BUTTON_L2:  bL2 = down;    return true;   // some pads send triggers as keys
             case KeyEvent.KEYCODE_BUTTON_R2:  bR2 = down;    return true;
             case KeyEvent.KEYCODE_BACK:       bB = down;     return true;   // treat as Escape (some pads' B)
-        }
-        // Face / shoulder / menu / thumb buttons go through the user's physical→logical remap
-        // (GamepadMapping), so swapped/“inverted” controllers can be fixed in the mapper UI.
-        switch (GamepadMapping.toLogical(kc)) {
-            case GamepadMapping.L_A:      bA = down;      return true;   // -> left click
-            case GamepadMapping.L_B:      bB = down;      return true;   // -> Escape
-            case GamepadMapping.L_X:      bX = down;      return true;   // -> right click
-            case GamepadMapping.L_Y:      bY = down;      return true;   // -> R (rotate)
-            case GamepadMapping.L_LB:     bL1 = down;     return true;   // -> zoom out
-            case GamepadMapping.L_RB:     bR1 = down;     return true;   // -> zoom in
-            case GamepadMapping.L_SELECT: bSelect = down; return true;   // -> Android keyboard
-            case GamepadMapping.L_START:  bStart = down;  return true;   // -> Space (pause)
-            case GamepadMapping.L_L3:     bL3 = down;     return true;   // -> Shift
-            case GamepadMapping.L_R3:     bR3 = down;     return true;   // -> show/hide controls
+            case KeyEvent.KEYCODE_BUTTON_A:      bA = down;      return true;   // -> left click
+            case KeyEvent.KEYCODE_BUTTON_B:      bB = down;      return true;   // -> Escape
+            case KeyEvent.KEYCODE_BUTTON_X:      bX = down;      return true;   // -> right click
+            case KeyEvent.KEYCODE_BUTTON_Y:      bY = down;      return true;   // -> R (rotate)
+            case KeyEvent.KEYCODE_BUTTON_L1:     bL1 = down;     return true;   // -> zoom out
+            case KeyEvent.KEYCODE_BUTTON_R1:     bR1 = down;     return true;   // -> zoom in
+            case KeyEvent.KEYCODE_BUTTON_SELECT: bSelect = down; return true;   // -> Android keyboard
+            case KeyEvent.KEYCODE_BUTTON_START:  bStart = down;  return true;   // -> Space (pause)
+            case KeyEvent.KEYCODE_BUTTON_THUMBL: bL3 = down;     return true;   // -> Shift
+            case KeyEvent.KEYCODE_BUTTON_THUMBR: bR3 = down;     return true;   // -> show/hide controls
             default:
                 return true;   // swallow other gamepad buttons so they don't trigger focus/back nav
         }

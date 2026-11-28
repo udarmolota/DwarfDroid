@@ -13,8 +13,9 @@ touch and keyboard input, plays sound and exits back to the launcher. An instanc
 zip of the game folder.
 
 The launcher itself is still [PriDroid](https://github.com/udarmolota/pridroid) 0.1.5 under a new
-name: most screens, texts, settings and on-screen controls were written for Prison Architect and
-have not been adapted yet. Only the launch path is Dwarf Fortress's own.
+name: most screens, texts and settings were written for Prison Architect and have not been
+adapted yet. The launch path is Dwarf Fortress's own. The on-screen controls and their editor
+(left menu) come from OxyDroid; the bundled layout is a first, provisional one for Dwarf Fortress.
 
 ## How it runs the game
 

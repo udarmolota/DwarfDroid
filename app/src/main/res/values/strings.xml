@@ -245,27 +245,6 @@ In the cloud: %2$s
     <string name="clear">Clear</string>
 
     <!-- Gamepad button remapper -->
-    <string name="gamepad_mapper_settings_btn">Gamepad mapping</string>
-    <string name="gamepad_mapper_title">Gamepad mapping</string>
-    <string name="gamepad_mapper_instructions">Fix a controller with swapped buttons. Tap Start, then press the physical button you want for each action.</string>
-    <string name="gamepad_mapper_start">Start</string>
-    <string name="gamepad_mapper_reset">Reset to default</string>
-    <string name="gamepad_mapper_reset_done">Mapping reset to default</string>
-    <string name="gamepad_mapper_step">Press the button for:\n%1$s</string>
-    <string name="gamepad_mapper_done">Mapping saved</string>
-    <string name="gamepad_mapper_dup">Already assigned — press another button</string>
-    <string-array name="gamepad_mapper_labels">
-        <item>A — Left click</item>
-        <item>B — Escape</item>
-        <item>X — Right click</item>
-        <item>Y — R (rotate)</item>
-        <item>LB — Zoom out</item>
-        <item>RB — Zoom in</item>
-        <item>Select — Show/hide keyboard</item>
-        <item>Start — Pause (Space)</item>
-        <item>L3 — Shift</item>
-        <item>R3 — Show/hide controls</item>
-    </string-array>
     <string name="uiscale_label">Interface scale</string>
     <string name="uiscale_hint">Enlarges Prison Architect’s own interface and fonts — the game has no such setting of its own. It pairs with the render resolution: raise both by the same factor and the interface stays the same size on screen, only sharper.</string>
     <string name="ng_gl4es_label">NG-GL4ES (GL over GLES — for Mali and other non-Adreno GPUs)</string>
@@ -365,4 +344,30 @@ In the cloud: %2$s
          the release notes. Keep each string on one line: a line break inside it becomes a space. -->
     <string name="release_notes_title">What\'s new in v%1$s</string>
     <string name="release_notes_body">– Performance overlay\nSettings → Frame rate → In-game display: Off, Only FPS, or Full info.\n\n– Icons on the on-screen buttons\nClicks, speeds 1–3, rotate, pause, menu, keyboard and show/hide controls now have pictures instead of letters. Layouts you already saved get them too; buttons you renamed keep your text.\n\n– One screen for import and export\n\n– Report a bug is now its own screen\n\n– Updated NG-GL4ES renderer, with fixes and speedups from Zomdroid</string>
+
+    <!-- On-screen controls editor, from OxyDroid -->
+    <string name="control_element_icon_from_pack">From a pack…</string>
+    <string name="control_element_no_label">No label</string>
+    <string name="control_element_no_outline">No frame</string>
+    <string name="controls_editor_default_loaded">Default layout loaded</string>
+    <string name="editor_layout_default">Default layout</string>
+    <string name="editor_move_toolbar">Drag to move the toolbar</string>
+    <string name="icon_packs_applied">%1$d buttons of %2$s got icons</string>
+    <string name="icon_packs_applied_none">No button of this layout matches a picture of the pack</string>
+    <string name="icon_packs_apply">Apply</string>
+    <string name="icon_packs_apply_confirm">Put the pack «%1$s» on the layout of %2$s? Buttons it has a picture for get that picture instead of their current icon or text.</string>
+    <string name="icon_packs_apply_failed">Could not change the layout</string>
+    <string name="icon_packs_builtin">built in</string>
+    <string name="icon_packs_count">%1$d pictures</string>
+    <string name="icon_packs_delete">Delete</string>
+    <string name="icon_packs_delete_confirm">Delete the pack «%1$s»? Buttons that already show its pictures keep them.</string>
+    <string name="icon_packs_format">A set of PNG pictures, square, 256 to 512 pixels, on a transparent background. The colour does not matter: a button paints the picture its own colour (to keep the pictures\u2019 own colours, add a pack.json with \"tint\": false). The file names say which button gets which picture when the pack is applied to a layout: %1$s. Any other picture in the zip is imported too and can be put on a button by hand in the controls editor. Zip the files and press Import.</string>
+    <string name="icon_packs_howto">How to make a pack yourself</string>
+    <string name="icon_packs_import">Import a pack (zip)</string>
+    <string name="icon_packs_import_failed">Could not import the pack: %1$s</string>
+    <string name="icon_packs_imported">Pack «%1$s» imported: %2$d pictures</string>
+    <string name="icon_packs_instance">Instance</string>
+    <string name="icon_packs_note">Pictures for all on-screen buttons at once, as a set, instead of one by one. Pick the instance and press Apply next to a pack; buttons the pack has no picture for keep their text.</string>
+    <string name="icon_packs_title">Icon packs</string>
+    <string name="nav_icon_packs">Button icons</string>
 </resources>

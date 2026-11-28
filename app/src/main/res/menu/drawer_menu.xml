@@ -17,7 +17,21 @@
             android:title="@string/nav_install_content" />
     </group>
 
-    <!-- 2) Getting content onto the phone (the player's own GOG library, the anonymous Workshop
+    <!-- 2) On-screen controls: the layout editor and the icon packs for its buttons. The editor
+         asks which instance's layout to edit (or takes the only one). -->
+    <group android:id="@+id/group_controls" android:checkableBehavior="none">
+        <item
+            android:id="@+id/action_edit_controls"
+            android:icon="@drawable/mt_icon_tune"
+            android:title="@string/edit_controls" />
+        <!-- Icon packs: pictures for the on-screen buttons, put on an instance's layout at once -->
+        <item
+            android:id="@+id/action_icon_packs"
+            android:icon="@drawable/mt_icon_stack"
+            android:title="@string/nav_icon_packs" />
+    </group>
+
+    <!-- Getting content onto the phone (the player's own GOG library, the anonymous Workshop
          downloader) is the bottom bar's Game and Mods tabs; rows here only duplicated them. -->
 
 
