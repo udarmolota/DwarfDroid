@@ -254,8 +254,9 @@ public class LauncherPreferences {
 
     public int getHudMode() {
         if (prefs.contains("hud_mode")) return prefs.getInt("hud_mode", HUD_OFF);
-        // Before the three-way choice this was the "show_fps" switch (on by default in test builds).
-        return prefs.getBoolean("show_fps", BuildConfig.DEBUG) ? HUD_FPS : HUD_OFF;
+        // Before the three-way choice this was the "show_fps" switch. Default: the FPS counter
+        // (her setting, 2026-11-29).
+        return prefs.getBoolean("show_fps", true) ? HUD_FPS : HUD_OFF;
     }
 
     public void setHudMode(int mode) {
@@ -300,10 +301,11 @@ public class LauncherPreferences {
         return prefs.getString("env_vars", null);
     }
 
-    // --- Haptic feedback (global default; per-instance override in InstanceSettings). Default OFF. ---
+    // --- Haptic feedback (global default; per-instance override in InstanceSettings). Default ON
+    // (her setting, 2026-11-29). ---
 
     public boolean isHapticFeedback() {
-        return prefs.getBoolean("haptic", false);
+        return prefs.getBoolean("haptic", true);
     }
 
     public void setHapticFeedback(boolean v) {

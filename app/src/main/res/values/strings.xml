@@ -14,7 +14,7 @@
     <string name="no_instances">No instances installed</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Getting started</string>
-    <string name="launcher_empty_guide">DwarfDroid runs the Linux version of Dwarf Fortress — the game itself is not included. It is sold on Steam: if your account owns it, download it right here. You can also put a .zip of the game’s Linux folder on your device and pick it in “Add game instance”.</string>
+    <string name="launcher_empty_guide">DwarfDroid runs the Linux version of Dwarf Fortress — the game itself is not included. If you own it on Steam, download it right here on the Game tab. Rather not enter your Steam account in the launcher? Download the Linux version on your PC with DepotDownloader (github.com/SteamRE/DepotDownloader) using the command below, zip the folder it makes, put the zip on your device and pick it in “Add game instance”.</string>
     <string name="launcher_empty_steam">Download from Steam</string>
     <string name="launcher_empty_quick_start">Quick start guide</string>
     <string name="choose_instance_prompt">— Choose an instance —</string>
@@ -86,7 +86,7 @@ In the cloud: %2$s
     <string name="hud_fps">Only FPS (top-left)</string>
     <string name="hud_full">Full info</string>
     <string name="fps_cap_label">Frame rate limit</string>
-    <string name="fps_cap_hint">Limits game rendering so it does not waste CPU and battery submitting more frames than the display can show. 60 is recommended; use 120 on high-refresh flagships.</string>
+    <string name="fps_cap_hint">How often the picture is redrawn. It does not change the speed of the game; 30 is enough for Dwarf Fortress and saves battery.</string>
     <string name="texq_label">Texture memory</string>
     <string name="texq_hint">Low-memory uses Prison Architect\'s own safe mode to scale very large desktop images before uploading them to the GPU. It starts faster on weaker phones and uses much less memory, with softer large textures.</string>
     <string name="texq_no">Original</string>
@@ -96,6 +96,11 @@ In the cloud: %2$s
     <string name="fps_cap_60">60 FPS</string>
     <string name="fps_cap_120">120 FPS</string>
     <string name="fps_cap_off">No limit</string>
+    <string name="sim_cap_label">Simulation limit</string>
+    <string name="sim_cap_hint">World steps per second: how fast time runs in the game. 100 is the normal speed. 50 or 30 make time run slower, and while the phone can do more than the limit the processor rests between steps: less heat and battery. World generation always runs at full speed.</string>
+    <string name="sim_cap_100">100 — normal speed</string>
+    <string name="sim_cap_50">50 — half speed</string>
+    <string name="sim_cap_30">30 — slow, coolest</string>
     <string name="render_res_label">Render resolution</string>
     <string name="render_res_relative">Fullscreen</string>
     <string name="render_res_fixed_169">Black margins 1280×720 — fastest</string>
@@ -162,10 +167,10 @@ In the cloud: %2$s
     <string name="custom_driver_removed">Custom driver removed</string>
     <string name="nav_new_instance">Add game instance</string>
     <string name="nav_download_game">Game from Steam</string>
-    <string name="nav_download_mods">Workshop mods</string>
-    <string name="nav_install_content">Install mod / DLC (ZIP)</string>
+    <string name="nav_download_mods">Steam Workshop</string>
+    <string name="nav_install_content">Install mod (ZIP)</string>
     <string name="nav_custom_driver">Custom Vulkan driver</string>
-    <string name="install_content_note">Pick a mod .zip from your phone, choose the instance and type, then Install.</string>
+    <string name="install_content_note">Pick a mod .zip from your phone and the game to install it into, then Install. It goes into the game’s mods folder; choose it when you create a new world.</string>
     <string name="install_content_instance">Install into instance</string>
     <string name="install_content_type">Type</string>
     <string name="install_content_mod">MODS</string>
@@ -176,7 +181,7 @@ In the cloud: %2$s
 
     <!-- Download screen -->
     <string name="download_game_title">Download Dwarf Fortress from Steam</string>
-    <string name="download_mods_title">Prison Architect Workshop mods</string>
+    <string name="download_mods_title">Dwarf Fortress Workshop mods</string>
     <string name="download_version_note">Downloads the Linux version straight into a new instance: about 1.5 GB, mostly the sound of the game. Your Steam account must own the game. If the download stops, tap Download again with the same instance name and it continues.</string>
     <string name="download_instance_hint">Instance name (e.g. DwarfFortress)</string>
     <string name="download_user_hint">Steam username</string>
@@ -186,7 +191,7 @@ In the cloud: %2$s
     <string name="download_tab_game">Game</string>
     <string name="download_tab_mods">Mods</string>
     <string name="download_install_content">Install a downloaded mod into an instance…</string>
-    <string name="download_mods_note">Download Prison Architect Workshop mods by ID (the number in …/sharedfiles/filedetails/?id=NUMBER). No Steam login or account is needed. Several IDs can be separated by spaces. Each mod is saved as a .zip in /Download/DwarfDroid.</string>
+    <string name="download_mods_note">Download Dwarf Fortress Workshop mods by ID (the number in …/sharedfiles/filedetails/?id=NUMBER). No Steam login or account is needed. Several IDs can be separated by spaces. Each mod is saved as a .zip in /Download/DwarfDroid; install it into a game below, then choose it when you create a new world. Mods that need DFHack will not work.</string>
     <string name="download_mods_hint">Workshop ID(s) — space-separated</string>
     <string name="download_mods_hint_single">Workshop ID</string>
     <string name="download_mods_start">Download mods</string>
@@ -263,7 +268,7 @@ In the cloud: %2$s
     <string name="controls_imported">Controls layout imported into %1$s. Restart the game to use it.</string>
     <string name="controls_import_failed">Import failed: %1$s</string>
     <string name="transfer_mods">Mods</string>
-    <string name="transfer_mods_hint">Import: a mod .zip (a folder with manifest.txt), installed into this instance. A mod with the same folder name is replaced.</string>
+    <string name="transfer_mods_hint">Import: a mod .zip (a folder with info.txt), installed into this game’s mods folder. A mod with the same folder name is replaced.</string>
     <string name="transfer_device">For the whole phone</string>
     <string name="transfer_device_hint">The custom Vulkan driver belongs to the phone, not to an instance.</string>
     <string name="transfer_driver_button">Custom driver</string>
@@ -328,4 +333,38 @@ In the cloud: %2$s
     <string name="icon_packs_note">Pictures for all on-screen buttons at once, as a set, instead of one by one. Pick the instance and press Apply next to a pack; buttons the pack has no picture for keep their text.</string>
     <string name="icon_packs_title">Icon packs</string>
     <string name="nav_icon_packs">Button icons</string>
+    <!-- Mods screen (ModsFragment, from Syxdroid) -->
+    <string name="nav_mods">Mods</string>
+    <string name="bottom_nav_workshop">Workshop</string>
+    <string name="mods_choose_instance">Choose a game…</string>
+    <string name="mods_game_running">The game is running: mods can be changed after you leave it.</string>
+    <string name="mods_enable_all">Switch on all shown</string>
+    <string name="mods_disable_all">Switch off all shown</string>
+    <string name="mods_hint">Mods that are on are offered by the game when you create a new world (Create New World → Mods). Worlds made earlier keep the mods they were made with.</string>
+    <string name="mods_install_zip">Install from a ZIP…</string>
+    <string name="mods_search">Search mods</string>
+    <string name="mods_empty">No mods yet. Download them on the Workshop tab or install a ZIP.</string>
+    <string name="mods_active">On (%1$d)</string>
+    <string name="mods_inactive">Off (%1$d)</string>
+    <string name="mods_switch_failed">Could not move the mod’s folder.</string>
+    <string name="mods_enabled_n">%1$d mods switched on.</string>
+    <string name="mods_disabled_n">%1$d mods switched off.</string>
+    <string name="mods_installing">Installing…</string>
+    <string name="mods_installed">Installed: %1$s</string>
+    <string name="mods_install_failed">Install failed: %1$s</string>
+    <string name="mod_delete_title">Delete %1$s?</string>
+    <string name="mod_delete_message">Its folder is removed from this game. Worlds that already use the mod keep their own copy.</string>
+    <string name="mod_delete_confirm">Delete</string>
+    <string name="mods_author">Author: %1$s</string>
+    <string name="mods_mod_version">Version: %1$s</string>
+    <string name="mods_workshop_item">Workshop item: %1$d</string>
+    <string name="mods_folder">Folder: %1$s</string>
+    <string name="install_windows_build">This is the Windows version of Dwarf Fortress, and DwarfDroid runs the Linux version. Nothing was installed.</string>
+    <string name="download_zip_copy_access">Downloading the game also saves a zip copy of it in Download/DwarfDroid (about 1.4 GB), to keep or to move to a PC. That folder needs All-files access.</string>
+    <string name="download_zip_copy_grant">Grant access</string>
+    <string name="download_zip_copy_skip">Download without the copy</string>
+    <string name="launcher_empty_command" translatable="false">DepotDownloader -app 975370 -depot 975371 -depot 975373 -username YOURUSERNAME -password YOURPASSWORD</string>
+    <string name="install_failed_title">Not installed</string>
+    <string name="instance_version">version %1$s</string>
+    <string name="mods_install_zip_hint">To install several mods at once, put them all into one ZIP.</string>
 </resources>

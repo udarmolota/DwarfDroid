@@ -19,6 +19,24 @@ name: most screens, texts and settings were written for Prison Architect and hav
 adapted yet. The launch path is Dwarf Fortress's own. The on-screen controls and their editor
 (left menu) come from OxyDroid; the bundled layout is a first, provisional one for Dwarf Fortress.
 
+## Getting the game without signing in to Steam here
+
+The Game tab downloads the game with your Steam account and also leaves a zip copy of it in
+`Download/DwarfDroid`. If you would rather not enter your Steam account in the launcher, download
+the Linux version on a PC with [DepotDownloader](https://github.com/SteamRE/DepotDownloader):
+
+```
+DepotDownloader -app 975370 -depot 975371 -depot 975373 -username YOURUSERNAME -password YOURPASSWORD
+```
+
+(975371 is the game data, 975373 the Linux program.) Zip the folder it makes, copy the zip to the
+phone and pick it in "Add game instance". A Linux Steam folder
+(`~/.steam/steam/steamapps/common/Dwarf Fortress`) can be zipped the same way. The Windows version
+does not run; the installer says so.
+
+The launcher adds the x86_64 SDL2, SDL2_image and libpng12 it needs and removes files the game
+does not use on the phone.
+
 ## How it runs the game
 
 Dwarf Fortress's executable is linked at a fixed address that collides with the Java heap of an

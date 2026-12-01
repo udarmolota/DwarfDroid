@@ -101,9 +101,6 @@ public class LauncherActivity extends AppCompatActivity {
             } else if (id == R.id.action_install_instance) {
                 navController.navigate(R.id.action_install_instance);
                 return true;
-            } else if (id == R.id.action_install_content) {
-                navController.navigate(R.id.action_open_install);   // dedicated install page (instance + type + file)
-                return true;
             } else if (id == R.id.action_edit_controls) {
                 chooseInstanceThen(gi -> {
                     Intent i = new Intent(this, ControlsEditorActivity.class);
@@ -111,6 +108,8 @@ public class LauncherActivity extends AppCompatActivity {
                     startActivity(i);
                 });
                 return true;
+            } else if (id == R.id.action_mods) {
+                navController.navigate(R.id.action_open_mods);   // mods of an instance: on / off, ZIP, delete
             } else if (id == R.id.action_icon_packs) {
                 navController.navigate(R.id.action_open_icon_packs);   // icon packs for the on-screen buttons
                 return true;
@@ -244,6 +243,7 @@ public class LauncherActivity extends AppCompatActivity {
         if (destinationId == R.id.game_download_fragment)   return "get-game";
         if (destinationId == R.id.download_fragment)        return "mods";
         if (destinationId == R.id.install_content_fragment) return "mods";
+        if (destinationId == R.id.mods_fragment)            return "mods";
         if (destinationId == R.id.transfer_fragment)        return "saves";
         if (destinationId == R.id.settings_fragment
                 || destinationId == R.id.driver_fragment)   return "renderers";

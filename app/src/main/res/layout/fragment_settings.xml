@@ -364,6 +364,47 @@
                 android:visibility="gone"
                 android:text="@string/fps_cap_off" />
         </RadioGroup>
+
+        <!-- Simulation limit: the game's own [FPS_CAP], world steps per second. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sim_cap_label"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sim_cap_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rg_sim_cap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rb_sim_100"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sim_cap_100" />
+
+            <RadioButton
+                android:id="@+id/rb_sim_50"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sim_cap_50" />
+
+            <RadioButton
+                android:id="@+id/rb_sim_30"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sim_cap_30" />
+        </RadioGroup>
       </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

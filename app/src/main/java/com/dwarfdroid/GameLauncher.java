@@ -353,7 +353,7 @@ public class GameLauncher {
     }
 
     /**
-     * Writes the launcher's interface size and drawing limit into the settings file Dwarf Fortress
+     * Writes the launcher's interface size, drawing limit and simulation limit into the settings file Dwarf Fortress
      * reads: prefs/init.txt in the game folder when the game is in portable mode (prefs/portable.txt
      * in the game folder or the user folder), else in the user folder under XDG_DATA_HOME. The game
      * reads data/init/init_default.txt first and that file after it (g_src/init.cpp), one
@@ -365,6 +365,8 @@ public class GameLauncher {
      * and 125 gives 10x15; more is refused by the game's minimum grid (114x46). The launcher's
      * 100 / 112 / 125 (what the player sees) map to 100 / 120 / 125. Drawing limit: [G_FPS_CAP],
      * which the game needs above 0, so the launcher's "no limit" (0) leaves it as it is.
+     * Simulation limit: [FPS_CAP], world steps per second (100 = the game's normal speed; 50 and
+     * 30 slow game time and let the CPU rest between steps while it can do more).
      */
     private static void applyDwarfFortressPrefs(GameInstance gameInstance) {
         final File prefs = new File(gameInstance.getDwarfFortressDataDir(), "prefs/init.txt");
@@ -377,6 +379,8 @@ public class GameLauncher {
         want.put("INTERFACE_SCALING_PERCENTAGE", String.valueOf(gamePct));
         int cap = s.getFpsCap();
         if (cap > 0) want.put("G_FPS_CAP", String.valueOf(cap));
+        int sim = s.getSimFpsCap();
+        if (sim > 0) want.put("FPS_CAP", String.valueOf(sim));
 
         try {
             java.util.List<String> lines = new java.util.ArrayList<>();
@@ -410,7 +414,8 @@ public class GameLauncher {
             java.nio.file.Files.move(tmp.toPath(), prefs.toPath(),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             postLog("Game settings: interface " + gamePct + "%, drawing limit "
-                    + (cap > 0 ? String.valueOf(cap) : "the game's own") + " -> " + prefs);
+                    + (cap > 0 ? String.valueOf(cap) : "the game's own") + ", simulation limit "
+                    + (sim > 0 ? String.valueOf(sim) : "the game's own") + " -> " + prefs);
         } catch (Exception e) {
             Log.w(TAG, "Could not write the game's settings " + prefs, e);
             postLog("Game settings not written (" + e.getMessage() + "); the game uses its own");
@@ -430,6 +435,9 @@ public class GameLauncher {
 
     /** Stops the separate game process, if one is running. For when the game screen goes away. */
     public static native void killStandaloneGame();
+
+    /** Freezes or resumes the separate game process, if one is running (game screen out of view). */
+    public static native void setStandaloneGamePaused(boolean paused);
 
     public static void launch(GameInstance gameInstance) throws ErrnoException {
 

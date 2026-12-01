@@ -422,10 +422,40 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // Complete, so DepotDownloader's resume state is no longer needed either.
             DwarfFortressCleanup.removeUnneeded(dir, this::progress);
             progress("Instance '" + instanceName + "' is now installed (app " + DF_APP_ID + ").");
+            saveZipCopy(dir);
             return null;
         } catch (Throwable t) {
             Log.e(TAG, "finalizeInstance failed", t);
             return "setting it up failed: " + describe(t);
+        }
+    }
+
+    /**
+     * A zip of the freshly installed game (nothing played yet: no saves, no mods) in the public
+     * Download/DwarfDroid folder, which a file manager sees: to keep, to move to a PC or another
+     * phone, or to install again with "Add game instance". The game itself lives in the app's
+     * private folder. Written as .part and renamed when complete; a failure costs only the copy.
+     */
+    private void saveZipCopy(File dir) {
+        if (!StorageAccess.hasAllFilesAccess()) {
+            progress("Zip copy of the game skipped: it needs All-files access for Download/DwarfDroid.");
+            return;
+        }
+        String date = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        File out = new File(AppStorage.requireSingleton().getDownloadsDir(), "DwarfFortress-Steam-" + date + ".zip");
+        File part = new File(out.getPath() + ".part");
+        progress("Saving a zip copy of the game to " + out + " (about 1.4 GB)...");
+        try {
+            ZipUtil.zipDir(dir, part);
+            if (out.exists() && !out.delete()) throw new java.io.IOException("cannot replace " + out);
+            if (!part.renameTo(out)) throw new java.io.IOException("cannot rename " + part);
+            SteamAnonModDownloader.publishDownload(out);
+            progress("Zip copy saved: " + out.getName() + " (" + (out.length() >> 20) + " MB)");
+        } catch (Throwable t) {
+            Log.e(TAG, "zip copy failed", t);
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
+            progress("Zip copy of the game not saved: " + describe(t));
         }
     }
 

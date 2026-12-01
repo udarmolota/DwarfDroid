@@ -183,7 +183,20 @@ public class LauncherFragment extends Fragment {
                 // sees it before tapping Launch. Cheap (a few File.isFile checks). launchInstance()
                 // still explains what's missing if they tap it.
                 name.setText(gi.isComplete() ? gi.getName() : gi.getName() + "  ⚠ incomplete");
-                // (renderer subtitle is commented out in the layout — keep the binding out too)
+                // The game's version under the name ("version 53.17"). Reading it from the program the first time
+                // takes a moment, so that happens off the UI thread; after that it is cached.
+                TextView version = v.findViewById(R.id.instance_item_version);
+                version.setTag(gi.getName());
+                String ver = gi.cachedDwarfFortressVersion();
+                showVersion(version, ver);
+                if (ver == null) {
+                    new Thread(() -> {
+                        String found = gi.getDwarfFortressVersion();
+                        version.post(() -> {
+                            if (gi.getName().equals(version.getTag())) showVersion(version, found);
+                        });
+                    }, "df-version").start();
+                }
 
                 launch.setOnClickListener(x -> launchInstance(gi));
                 settings.setOnClickListener(x -> openInstanceSettings(gi));   // gear = straight to Settings
@@ -193,6 +206,11 @@ public class LauncherFragment extends Fragment {
             @Override
             public int getItemCount() { return instances.size(); }
         };
+    }
+
+    private static void showVersion(TextView tv, @androidx.annotation.Nullable String version) {
+        tv.setVisibility(version != null ? View.VISIBLE : View.GONE);
+        if (version != null) tv.setText(tv.getContext().getString(R.string.instance_version, version));
     }
 
     /** ⋮ button → a small menu: Manage storage / Delete instance. Settings now opens directly from

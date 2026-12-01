@@ -110,6 +110,21 @@ Java_com_dwarfdroid_GameLauncher_killStandaloneGame(JNIEnv* env, jclass clazz)
     }
 }
 
+// Freeze (SIGSTOP) or resume (SIGCONT) the game process, if one is running. Called when the game
+// screen leaves or comes back to view: without it the game goes on simulating and drawing in the
+// background, heating the phone for nothing. waitpid() in execStandaloneGame is not woken by a
+// stop (no WUNTRACED), and SIGKILL from killStandaloneGame still ends a stopped process.
+JNIEXPORT void JNICALL
+Java_com_dwarfdroid_GameLauncher_setStandaloneGamePaused(JNIEnv* env, jclass clazz, jboolean paused)
+{
+    int pid = atomic_load(&g_game_pid);
+    if (pid <= 0) return;
+    if (kill((pid_t)pid, paused ? SIGSTOP : SIGCONT) == 0)
+        LOGI("setStandaloneGamePaused: game process %d %s", pid, paused ? "paused" : "resumed");
+    else
+        LOGE("setStandaloneGamePaused: signal to %d failed: %s", pid, strerror(errno));
+}
+
 JNIEXPORT void JNICALL
 Java_com_dwarfdroid_GameLauncher_startGame(
         JNIEnv* env, jobject clazz,

@@ -285,9 +285,15 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     private int loadingStageRank;
     private boolean loadingComplete, loadingFailed;
 
+    /** Game screens alive in this process: the Mods screen is read-only while there is one. */
+    private static volatile int gameScreens;
+
+    public static boolean isGameRunning() { return gameScreens > 0; }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        gameScreens++;
 
         smokeTest = getIntent().getBooleanExtra(EXTRA_SMOKETEST, false);
         instanceName = getIntent().getStringExtra(EXTRA_INSTANCE_NAME);
@@ -988,6 +994,22 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         refreshGamepadControls();                     // apply current connection state
     }
 
+    // The game is a process of its own and does not stop when this screen goes out of view (another
+    // app, the home screen, the phone's screen off): it would go on simulating and drawing, heating
+    // the phone for nothing. Freeze it in onStop and resume it in onStart. onStop rather than
+    // onPause, so a dialog, the notification shade or split screen keep it running.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        try { GameLauncher.setStandaloneGamePaused(false); } catch (UnsatisfiedLinkError ignored) {}
+    }
+
+    @Override
+    protected void onStop() {
+        try { GameLauncher.setStandaloneGamePaused(true); } catch (UnsatisfiedLinkError ignored) {}
+        super.onStop();
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -1096,6 +1118,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
 
     @Override
     protected void onDestroy() {
+        if (gameScreens > 0) gameScreens--;
         ui.removeCallbacks(loadingTick);
         if (perfThread != null) { perfThread.quitSafely(); perfThread = null; perfHandler = null; }
         GameLauncher.setGameOverlayLogCallback(null);

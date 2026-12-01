@@ -59,7 +59,14 @@ public class NewInstanceFragment extends Fragment {
                     btnInstall.setEnabled(true);
                     btnInstall.setText(R.string.install);
                     String msg = intent.getStringExtra(InstallerService.EXTRA_MESSAGE);
-                    etInstanceName.setError(msg != null ? msg : getString(R.string.error_name_required));
+                    if (!isAdded()) return;
+                    // A dialog the player closes, not a toast or a field hint that vanishes: the
+                    // reason (e.g. "this is the Windows version") has to be read.
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.install_failed_title)
+                            .setMessage(msg != null ? msg : getString(R.string.error_name_required))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
                 });
             }
         }

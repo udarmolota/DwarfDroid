@@ -124,4 +124,13 @@
     <action android:id="@+id/action_open_icon_packs"
         app:destination="@id/icon_packs_fragment" />
 
+    <!-- Mods of an instance, from the side menu (ModsFragment, from Syxdroid). -->
+    <fragment
+        android:id="@+id/mods_fragment"
+        android:name="com.dwarfdroid.fragments.ModsFragment"
+        android:label="@string/nav_mods" />
+
+    <action android:id="@+id/action_open_mods"
+        app:destination="@id/mods_fragment" />
+
 </navigation>

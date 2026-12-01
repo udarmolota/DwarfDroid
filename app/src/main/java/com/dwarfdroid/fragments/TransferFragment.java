@@ -188,7 +188,7 @@ public class TransferFragment extends Fragment {
         pending = NONE;
         GameInstance gi = takePending();
         if (uri == null || gi == null || !isAdded()) return;
-        ContentInstaller.install(requireActivity(), uri, gi, false);
+        ContentInstaller.install(requireActivity(), uri, gi);
     }
 
     private void importData(Uri uri, GameInstance gi, String part) {

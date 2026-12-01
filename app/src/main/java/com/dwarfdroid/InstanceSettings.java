@@ -125,13 +125,24 @@ public class InstanceSettings {
 
     // --- Frame-rate cap (0 = uncapped, else 30/60/120…). Prison Architect otherwise submits
     // frames as fast as the emulated CPU can run (200+ swaps/s on a flagship), far beyond the
-    // display refresh rate. Default 60 keeps weaker phones cooler and leaves CPU time for the sim. ---
+    // display refresh rate. Default 30 (her setting, 2026-11-29): enough for Dwarf Fortress, cooler. ---
     public int getFpsCap() {
-        return p.getInt(pfx + "fps_cap", 60);
+        return p.getInt(pfx + "fps_cap", 30);
     }
 
     public void setFpsCap(int fps) {
         p.edit().putInt(pfx + "fps_cap", fps).apply();
+    }
+
+    // --- Dwarf Fortress simulation limit: world steps per second ([FPS_CAP] in prefs/init.txt).
+    // 100 is the game's normal speed; 50 and 30 slow game time down and, while the phone can do
+    // more than the limit, let the CPU rest between steps (less heat and battery). ---
+    public int getSimFpsCap() {
+        return p.getInt(pfx + "sim_fps_cap", 100);
+    }
+
+    public void setSimFpsCap(int steps) {
+        p.edit().putInt(pfx + "sim_fps_cap", steps).apply();
     }
 
     /** Apply device-specific defaults without replacing choices already saved for this instance. */
@@ -175,7 +186,7 @@ public class InstanceSettings {
     public static final int UI_SCALE_MIN = 100, UI_SCALE_MAX = 200;
 
     public int getUiScalePercent() {
-        return p.getInt(pfx + "ui_scale_pct", 100);
+        return p.getInt(pfx + "ui_scale_pct", 125);   // her setting (2026-11-29): the 10x15 cell
     }
 
     public void setUiScalePercent(int pct) {
@@ -261,6 +272,7 @@ public class InstanceSettings {
                 .remove(pfx + "reverse_landscape")
                 .remove(pfx + "fixed_res")
                 .remove(pfx + "fps_cap")
+                .remove(pfx + "sim_fps_cap")
                 .remove(pfx + "tex_tier")
                 .remove(pfx + "render_scale_pct")
                 .remove(pfx + "controls")

@@ -135,6 +135,9 @@ public class InstallerService extends Service {
         // instance folder that the launcher silently hides (fails isInstalled()).
         broadcastProgress("Checking archive...");
         if (!zipContainsEntry(zipFile, C.files.GAME_BIN)) {
+            // A zip of the Windows version: say plainly that DwarfDroid runs the Linux version.
+            if (zipContainsEntry(zipFile, "Dwarf Fortress.exe"))
+                throw new Exception(getString(R.string.install_windows_build));
             throw new Exception(C.files.GAME_BIN + " not found in the archive — this doesn't look "
                     + "like the Linux build of Dwarf Fortress. Nothing was installed.");
         }

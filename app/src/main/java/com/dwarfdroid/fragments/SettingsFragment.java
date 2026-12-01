@@ -313,5 +313,16 @@ public class SettingsFragment extends Fragment {
                     : (checkedId == R.id.rb_fps_120) ? 120 : 0;
             inst.setFpsCap(cap);
         });
+
+        // Simulation limit: 100 / 50 / 30 world steps per second, written into the game's own
+        // [FPS_CAP] before each start (GameLauncher.applyDwarfFortressPrefs).
+        android.widget.RadioGroup rgSim = view.findViewById(R.id.rg_sim_cap);
+        int curSim = inst.getSimFpsCap();
+        if (curSim == 30)      rgSim.check(R.id.rb_sim_30);
+        else if (curSim == 50) rgSim.check(R.id.rb_sim_50);
+        else                   rgSim.check(R.id.rb_sim_100);
+        rgSim.setOnCheckedChangeListener((group, checkedId) ->
+                inst.setSimFpsCap(checkedId == R.id.rb_sim_30 ? 30
+                        : checkedId == R.id.rb_sim_50 ? 50 : 100));
     }
 }

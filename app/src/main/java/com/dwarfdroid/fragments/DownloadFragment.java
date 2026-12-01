@@ -34,8 +34,8 @@ import java.util.concurrent.CompletableFuture;
  * <ul>
  *   <li>{@code "game"} (Game tab): Dwarf Fortress from the player's own Steam account
  *       ({@link SteamDownloadSpike}: app 975370, depots 975371 + 975373) into a new instance;</li>
- *   <li>{@code "mods"} (Mods tab, the default): the anonymous Workshop downloader, which still
- *       accepts only Prison Architect items (app 233450).</li>
+ *   <li>{@code "mods"} (Mods tab, the default): the anonymous Workshop downloader for Dwarf
+ *       Fortress items (app 975370).</li>
  * </ul>
  */
 public class DownloadFragment extends Fragment implements SteamDownloadState.View {
@@ -47,11 +47,11 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
 
     private final Handler mainH = new Handler(Looper.getMainLooper());
 
-    private EditText etInstance, etUser, etPass, etModsIds, etModsBrowserId;
-    private Button btnStart, btnModsStart, btnModsBrowser, btnCancel;
+    private EditText etInstance, etUser, etPass, etModsIds;
+    private Button btnStart, btnModsStart, btnCancel;
     private ProgressBar progress;
     private TextView tvStatus;
-    private View blockLogin, sectionGame, sectionMods, sectionModsBrowser, tvLoginNote, btnInstallContent;
+    private View blockLogin, sectionGame, sectionMods, tvLoginNote, btnInstallContent;
     private android.content.Context appCtx;   // for the keep-alive service (valid even if detached)
 
     @Override
@@ -74,14 +74,11 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         btnStart   = v.findViewById(R.id.btn_dl_start);
         etModsIds  = v.findViewById(R.id.et_mods_ids);
         btnModsStart = v.findViewById(R.id.btn_mods_start);
-        etModsBrowserId = v.findViewById(R.id.et_mods_browser_id);
-        btnModsBrowser = v.findViewById(R.id.btn_mods_browser);
         progress   = v.findViewById(R.id.progress_dl);
         tvStatus   = v.findViewById(R.id.tv_dl_status);
         blockLogin  = v.findViewById(R.id.block_login);
         sectionGame = v.findViewById(R.id.section_game);
         sectionMods = v.findViewById(R.id.section_mods);
-        sectionModsBrowser = v.findViewById(R.id.section_mods_browser);
         tvLoginNote = v.findViewById(R.id.tv_login_note);
 
         btnInstallContent = v.findViewById(R.id.btn_install_content);
@@ -89,7 +86,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         tvStatus.setMovementMethod(new ScrollingMovementMethod());   // make the log area scrollable
         btnStart.setOnClickListener(view -> startGame());
         btnModsStart.setOnClickListener(view -> startMods());
-        btnModsBrowser.setOnClickListener(view -> openModInBrowser());
         btnCancel.setOnClickListener(view -> confirmCancel());
         btnInstallContent.setOnClickListener(view ->
                 androidx.navigation.Navigation.findNavController(view).navigate(R.id.action_open_install));
@@ -104,7 +100,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
             boolean game = checkedId == R.id.btn_type_game;
             sectionGame.setVisibility(game ? View.VISIBLE : View.GONE);
             sectionMods.setVisibility(game ? View.GONE : View.VISIBLE);
-            sectionModsBrowser.setVisibility(game ? View.GONE : View.VISIBLE);
             blockLogin.setVisibility(game ? View.VISIBLE : View.GONE);
             tvLoginNote.setVisibility(game ? View.VISIBLE : View.GONE);
             btnInstallContent.setVisibility(game ? View.GONE : View.VISIBLE);
@@ -158,6 +153,21 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         }
         if (!loginFilled()) return;
 
+        // The download also leaves a zip copy of the game in Download/DwarfDroid, which needs
+        // All-files access. Without it the game still installs, just without the copy.
+        if (!StorageAccess.hasAllFilesAccess()) {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
+                    .setMessage(R.string.download_zip_copy_access)
+                    .setPositiveButton(R.string.download_zip_copy_grant,
+                            (d, w) -> StorageAccess.requestAllFilesAccess(requireActivity()))
+                    .setNegativeButton(R.string.download_zip_copy_skip, (d, w) -> startGameDownload(name))
+                    .show();
+            return;
+        }
+        startGameDownload(name);
+    }
+
+    private void startGameDownload(String name) {
         SteamDownloadState st = SteamDownloadState.get();
         SteamDownloadSpike dl = new SteamDownloadSpike(appCtx, text(etUser), etPass.getText().toString(),
                 name, /* manifestOnly */ false, st);
@@ -168,9 +178,8 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
         new Thread(dl, "rd-download").start();
     }
 
-    // ---- Mods (by Workshop ID) — ANONYMOUS, no login. We resolve each item's owning game
-    //      (consumer_app_id) ourselves, so this works for ANY public Workshop item, not just
-    //      RimWorld. Items that require ownership fall back to the browser/ggntw option below. ----
+    // ---- Mods (by Workshop ID) — ANONYMOUS, no login. Each item's owning game (consumer_app_id)
+    //      is resolved first; only Dwarf Fortress items (975370) are taken. ----
     private void startMods() {
         if (SteamDownloadState.get().isDownloading()) return;
         List<Long> ids = new ArrayList<>();
@@ -213,67 +222,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
                 .show();
     }
 
-    // ---- Mods without login: ask the ggntw.com third-party service for a download link, open it in the
-    //      browser (same approach as Zomdroid). The user downloads the .zip there, then Installs it. ----
-    private void openModInBrowser() {
-        final String id = text(etModsBrowserId);
-        if (id.isEmpty()) {
-            Toast.makeText(requireContext(), "Enter a Workshop ID", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Toast.makeText(requireContext(), "Requesting download link…", Toast.LENGTH_SHORT).show();
-        new Thread(() -> {
-            String resultUrl = null, err = null;
-            try {
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                        new java.net.URL("https://api.ggntw.com/steam.request").openConnection();
-                conn.setRequestMethod("POST");
-                conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("Accept", "application/json, text/plain, */*");
-                conn.setRequestProperty("Origin", "https://ggntw.com");
-                conn.setRequestProperty("Referer", "https://ggntw.com/");
-                conn.setConnectTimeout(10000);
-                conn.setReadTimeout(10000);
-                conn.setDoOutput(true);
-                String body = new org.json.JSONObject().put("url",
-                        "https://steamcommunity.com/sharedfiles/filedetails/?id=" + id).toString();
-                conn.getOutputStream().write(body.getBytes("UTF-8"));
-                int code = conn.getResponseCode();
-                java.io.InputStream is = code == 200 ? conn.getInputStream() : conn.getErrorStream();
-                java.util.Scanner sc = new java.util.Scanner(is).useDelimiter("\\A");
-                String resp = sc.hasNext() ? sc.next() : "";
-                sc.close();
-                conn.disconnect();
-                if (resp.startsWith("http")) {
-                    resultUrl = resp.trim();
-                } else {
-                    try {
-                        org.json.JSONObject o = new org.json.JSONObject(resp);
-                        resultUrl = o.optString("url", o.optString("link", null));
-                    } catch (Exception ignored) {}
-                }
-                if (resultUrl == null || resultUrl.isEmpty()) err = "service returned: " + resp;
-            } catch (Exception e) {
-                err = e.getMessage();
-            }
-            final String fUrl = resultUrl, fErr = err;
-            mainH.post(() -> {
-                if (!isAdded()) return;
-                if (fUrl != null && !fUrl.isEmpty()) {
-                    try {
-                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse(fUrl)));
-                    } catch (Exception e) {
-                        Toast.makeText(requireContext(), "Can't open browser: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                } else {
-                    Toast.makeText(requireContext(), "Download link failed — " + (fErr != null ? fErr : "no link"),
-                            Toast.LENGTH_LONG).show();
-                }
-            });
-        }, "rd-ggntw").start();
-    }
-
     // ---- shared ----
     private boolean loginFilled() {
         if (text(etUser).isEmpty()) { etUser.setError("Required"); return false; }
@@ -293,7 +241,6 @@ public class DownloadFragment extends Fragment implements SteamDownloadState.Vie
     private void setControlsEnabled(boolean enabled) {
         if (btnStart != null) btnStart.setEnabled(enabled);
         if (btnModsStart != null) btnModsStart.setEnabled(enabled);
-        if (btnModsBrowser != null) btnModsBrowser.setEnabled(enabled);
         if (etInstance != null) etInstance.setEnabled(enabled);
         if (etUser != null) etUser.setEnabled(enabled);
         if (etPass != null) etPass.setEnabled(enabled);

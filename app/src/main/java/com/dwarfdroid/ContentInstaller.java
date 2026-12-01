@@ -9,8 +9,6 @@ import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,8 +26,8 @@ import java.util.List;
  * Installs a picked file (mod or DLC) into a chosen instance. One unified flow: the user picks the
  * file from anywhere on the phone (SAF — no storage permission needed, works for the /Download/DwarfDroid
  * zips too), then picks the target instance and Mod/DLC.
- *   • Mod zip → instance/.Prison Architect/mods/&lt;folder&gt;
- * Mod zips reuse {@link ModImporter}, which finds the manifest.txt root and strips wrappers.
+ *   • Mod zip → the game's mods/&lt;folder&gt; (beside save/ and prefs/)
+ * Mod zips reuse {@link ModImporter}, which finds the info.txt root and strips wrappers.
  * (We only accept zips — see {@link C.mime#GAME_ARCHIVE}.)
  */
 public final class ContentInstaller {
@@ -62,31 +60,20 @@ public final class ContentInstaller {
         spInst.setAdapter(adapter(act, names));
         box.addView(spInst);
 
-        box.addView(label(act, "Type"));
-        final RadioGroup rg = new RadioGroup(act);
-        final RadioButton rbMod = new RadioButton(act); rbMod.setText("Mod → .Prison Architect/mods/"); rbMod.setId(1);
-        final RadioButton rbDlc = new RadioButton(act); rbDlc.setText("DLC → Data/"); rbDlc.setId(2);
-        rg.addView(rbMod); rg.addView(rbDlc); rg.check(1);
-        box.addView(rg);
-
         new MaterialAlertDialogBuilder(act)
-                .setTitle("Install mod / DLC")
+                .setTitle("Install mod")
                 .setView(box)
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Install", (d, w) -> {
-                    GameInstance inst = instances.get(spInst.getSelectedItemPosition());
-                    boolean intoData = rg.getCheckedRadioButtonId() == 2;
-                    install(act, zipUri, inst, intoData);
-                })
+                .setPositiveButton("Install", (d, w) ->
+                        install(act, zipUri, instances.get(spInst.getSelectedItemPosition())))
                 .show();
     }
 
-    /** Copy the picked zip to cache, then import it into the instance's Mods or Data folder. */
-    public static void install(Activity act, Uri zipUri, GameInstance instance, boolean intoData) {
+    /** Copy the picked zip to cache, then import it into the game's mods folder (save/ and prefs/
+     *  live beside it: GameInstance.getDwarfFortressDataDir()). */
+    public static void install(Activity act, Uri zipUri, GameInstance instance) {
         final Handler main = new Handler(Looper.getMainLooper());
-        final File destDir = intoData
-                ? new File(instance.getGamePath(), "Data")
-                : new File(instance.getGamePath(), ".Prison Architect/mods");
+        final File destDir = new File(instance.getDwarfFortressDataDir(), "mods");
         final String fallback = stripExt(displayName(act, zipUri));
         Toast.makeText(act, "Installing…", Toast.LENGTH_SHORT).show();
 
@@ -110,8 +97,8 @@ public final class ContentInstaller {
                 String msg;
                 if (r.ok()) {
                     msg = "Installed: " + String.join(", ", r.imported)
-                            + " → " + (intoData ? "Data" : ".Prison Architect/mods")
-                            + " of " + instance.getName();
+                            + " → mods of " + instance.getName()
+                            + ". Choose it when you create a new world.";
                 } else if (!r.imported.isEmpty()) {
                     msg = "Installed " + r.imported + ", with errors: " + String.join("; ", r.errors);
                 } else {

@@ -13,8 +13,8 @@
         android:title="@string/bottom_nav_game" />
     <item
         android:id="@+id/download_fragment"
-        android:icon="@drawable/ic_nav_mods"
-        android:title="@string/bottom_nav_mods" />
+        android:icon="@drawable/ic_steam"
+        android:title="@string/bottom_nav_workshop" />
     <item
         android:id="@+id/transfer_fragment"
         android:icon="@drawable/ic_nav_transfer"

@@ -198,54 +198,7 @@
             android:visibility="gone"
             android:text="@string/download_cancel" />
 
-        <!-- ===== MODS — Part B: browser/ggntw fallback (placed BELOW the steam download + its log) ===== -->
-        <LinearLayout
-            android:id="@+id/section_mods_browser"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="12dp"
-                android:background="?android:attr/listDivider" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/download_mods_browser_head"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:layout_marginBottom="4dp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/download_mods_browser_note"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:layout_marginBottom="8dp" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/download_mods_hint_single"
-                android:layout_marginBottom="8dp">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_mods_browser_id"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <Button
-                android:id="@+id/btn_mods_browser"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/download_mods_browser_start" />
-        </LinearLayout>
-
-        <!-- Install a downloaded PA mod (from /Download/DwarfDroid) into an instance. -->
+        <!-- Install a downloaded mod (from /Download/DwarfDroid) into an instance. -->
         <Button
             android:id="@+id/btn_install_content"
             style="@style/Widget.Material3.Button.OutlinedButton"

@@ -9,7 +9,7 @@
     <string name="no_instances">No hay instancias instaladas</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Cómo empezar</string>
-    <string name="launcher_empty_guide">DwarfDroid ejecuta la versión de Linux de Dwarf Fortress: el juego no está incluido. Se vende en Steam: si tu cuenta lo tiene, descárgalo aquí mismo. También puedes copiar al dispositivo un .zip de la carpeta de Linux del juego y elegirlo en «Añadir instancia del juego».</string>
+    <string name="launcher_empty_guide">DwarfDroid ejecuta la versión de Linux de Dwarf Fortress: el juego no está incluido. Si lo tienes en Steam, descárgalo aquí mismo, en la pestaña Juego. ¿Prefieres no introducir tu cuenta de Steam en el lanzador? Descarga la versión de Linux en tu PC con DepotDownloader (github.com/SteamRE/DepotDownloader) con el comando de abajo, comprime en un zip la carpeta que crea, cópialo al dispositivo y elígelo en «Añadir instancia del juego».</string>
     <string name="launcher_empty_steam">Descargar desde Steam</string>
     <string name="launcher_empty_quick_start">Guía de inicio rápido</string>
     <string name="choose_instance_prompt">— Elige una instancia —</string>
@@ -81,7 +81,7 @@ En la nube: %2$s
     <string name="hud_fps">Solo FPS (arriba a la izquierda)</string>
     <string name="hud_full">Panel de información</string>
     <string name="fps_cap_label">Límite de FPS</string>
-    <string name="fps_cap_hint">Limita los FPS para suavizar los saltos y liberar CPU para el juego, lo que puede subir la velocidad del juego (TPS) en dispositivos más débiles. Prueba 60 o 30 si el contador salta mucho.</string>
+    <string name="fps_cap_hint">Con qué frecuencia se redibuja la imagen. No cambia la velocidad del juego; para Dwarf Fortress basta con 30 y ahorra batería.</string>
     <string name="texq_label">Compresión de texturas</string>
     <string name="texq_hint">Reduce las texturas para ahorrar memoria y ganar FPS; hace falta para cargar varios DLC en teléfonos más débiles. Afecta sobre todo a la vegetación y los recursos; los colonos y los animales nunca se tocan. Baja es un buen equilibrio; Muy baja es algo más rápida, pero las plantas se ven borrosas.</string>
     <string name="texq_no">No</string>
@@ -90,6 +90,11 @@ En la nube: %2$s
     <string name="fps_cap_30">30 FPS</string>
     <string name="fps_cap_60">60 FPS</string>
     <string name="fps_cap_off">Sin límite</string>
+    <string name="sim_cap_label">Límite de simulación</string>
+    <string name="sim_cap_hint">Pasos del mundo por segundo: lo rápido que corre el tiempo en el juego. 100 es la velocidad normal. Con 50 o 30 el tiempo va más despacio y, mientras el teléfono pueda hacer más, el procesador descansa entre pasos: menos calor y batería. La generación del mundo siempre va a toda velocidad.</string>
+    <string name="sim_cap_100">100 — velocidad normal</string>
+    <string name="sim_cap_50">50 — mitad de velocidad</string>
+    <string name="sim_cap_30">30 — lento, el que menos calienta</string>
     <string name="render_res_label">Resolución de renderizado</string>
     <string name="render_res_relative">Pantalla completa</string>
     <string name="render_res_fixed_169">Bordes negros 1280×720 — la más rápida</string>
@@ -99,7 +104,7 @@ En la nube: %2$s
     <string name="driver_recommend_result">GPU: %1$s → %2$s</string>
     <string name="driver_auto_set_title">Controlador recomendado aplicado</string>
     <string name="driver_auto_set">GPU detectada: %1$s.\n\nSe aplicó el controlador Vulkan recomendado para esta instancia: %2$s.\n\nSi ves una pantalla negra o artefactos, cámbialo en los ajustes de la instancia (el icono de engranaje en su tarjeta).</string>
-    <string name="nav_download_mods">Mods del Workshop</string>
+    <string name="nav_download_mods">Steam Workshop</string>
     <string name="nav_import_mods">Importar mods (ZIP)</string>
     <string name="nav_updates">Nuevas versiones (GitHub)</string>
     <string name="nav_bug_report">Reportar un error</string>
@@ -141,9 +146,9 @@ En la nube: %2$s
     <string name="custom_driver_removed">Controlador personalizado eliminado</string>
     <string name="nav_new_instance">Añadir instancia del juego</string>
     <string name="nav_download_game">Juego de Steam</string>
-    <string name="nav_install_content">Instalar mod / DLC (ZIP)</string>
+    <string name="nav_install_content">Instalar mod (ZIP)</string>
     <string name="nav_custom_driver">Controlador Vulkan personalizado</string>
-    <string name="install_content_note">Elige un .zip de mod, selecciona la instancia y el tipo, y pulsa Instalar.</string>
+    <string name="install_content_note">Elige un .zip de mod y el juego, y pulsa Instalar. Va a la carpeta mods del juego; elígelo al crear un mundo nuevo.</string>
     <string name="install_content_instance">Instalar en la instancia</string>
     <string name="install_content_type">Tipo</string>
     <string name="install_content_mod">MODS</string>
@@ -163,7 +168,7 @@ En la nube: %2$s
     <string name="download_tab_game">Juego</string>
     <string name="download_tab_mods">Mods</string>
     <string name="download_install_content">Instalar un mod descargado en una instancia…</string>
-    <string name="download_mods_note">Descarga mods de Prison Architect por ID del Workshop. No hace falta una cuenta ni iniciar sesión en Steam. Puedes poner varios ID separados por espacios. Cada uno se guarda como .zip en /Download/DwarfDroid.</string>
+    <string name="download_mods_note">Descarga mods de Dwarf Fortress por ID del Workshop. No hace falta una cuenta ni iniciar sesión en Steam. Puedes poner varios ID separados por espacios. Cada uno se guarda como .zip en /Download/DwarfDroid; instálalo en un juego con el botón de abajo y elígelo al crear un mundo nuevo. Los mods que necesitan DFHack no funcionarán.</string>
     <string name="download_mods_hint">ID del Workshop — separados por espacios</string>
     <string name="download_mods_hint_single">ID del Workshop</string>
     <string name="download_mods_start">Descargar mods</string>
@@ -240,7 +245,7 @@ En la nube: %2$s
     <string name="controls_imported">Diseño de controles importado en %1$s. Reinicia el juego para usarlo.</string>
     <string name="controls_import_failed">Error al importar: %1$s</string>
     <string name="transfer_mods">Mods</string>
-    <string name="transfer_mods_hint">Importar: un .zip de mod (una carpeta con manifest.txt), que se instala en esta instancia. Un mod con la misma carpeta se sustituye.</string>
+    <string name="transfer_mods_hint">Importar: un .zip de mod (una carpeta con info.txt), que se instala en la carpeta mods de este juego. Un mod con la misma carpeta se sustituye.</string>
     <string name="transfer_device">Para todo el teléfono</string>
     <string name="transfer_device_hint">El controlador Vulkan propio es del teléfono, no de una instancia.</string>
     <string name="transfer_driver_button">Controlador propio</string>
@@ -303,4 +308,37 @@ En la nube: %2$s
     <string name="icon_packs_note">Imágenes para todos los botones en pantalla a la vez, como un paquete, en vez de uno por uno. Elige la instancia y pulsa Aplicar junto a un paquete; los botones para los que el paquete no tiene imagen conservan su texto.</string>
     <string name="icon_packs_title">Paquetes de iconos</string>
     <string name="nav_icon_packs">Iconos de botones</string>
+    <!-- Mods screen (ModsFragment, from Syxdroid) -->
+    <string name="nav_mods">Mods</string>
+    <string name="bottom_nav_workshop">Workshop</string>
+    <string name="mods_choose_instance">Elige un juego…</string>
+    <string name="mods_game_running">El juego está abierto: podrás cambiar los mods al salir.</string>
+    <string name="mods_enable_all">Activar todos los mostrados</string>
+    <string name="mods_disable_all">Desactivar todos los mostrados</string>
+    <string name="mods_hint">El juego ofrece los mods activados al crear un mundo nuevo (Create New World → Mods). Los mundos ya creados conservan sus mods.</string>
+    <string name="mods_install_zip">Instalar desde un ZIP…</string>
+    <string name="mods_search">Buscar mods</string>
+    <string name="mods_empty">Aún no hay mods. Descárgalos en la pestaña Workshop o instala un ZIP.</string>
+    <string name="mods_active">Activados (%1$d)</string>
+    <string name="mods_inactive">Desactivados (%1$d)</string>
+    <string name="mods_switch_failed">No se pudo mover la carpeta del mod.</string>
+    <string name="mods_enabled_n">Mods activados: %1$d.</string>
+    <string name="mods_disabled_n">Mods desactivados: %1$d.</string>
+    <string name="mods_installing">Instalando…</string>
+    <string name="mods_installed">Instalado: %1$s</string>
+    <string name="mods_install_failed">No se pudo instalar: %1$s</string>
+    <string name="mod_delete_title">¿Borrar %1$s?</string>
+    <string name="mod_delete_message">Se borra su carpeta de este juego. Los mundos que ya usan el mod conservan su copia.</string>
+    <string name="mod_delete_confirm">Borrar</string>
+    <string name="mods_author">Autor: %1$s</string>
+    <string name="mods_mod_version">Versión: %1$s</string>
+    <string name="mods_workshop_item">Workshop: %1$d</string>
+    <string name="mods_folder">Carpeta: %1$s</string>
+    <string name="install_windows_build">Esta es la versión de Windows de Dwarf Fortress, y DwarfDroid ejecuta la versión de Linux. No se instaló nada.</string>
+    <string name="download_zip_copy_access">Al descargar el juego también se guarda una copia en zip en Download/DwarfDroid (unos 1,4 GB), para conservarla o llevarla a un PC. Esa carpeta necesita acceso a todos los archivos.</string>
+    <string name="download_zip_copy_grant">Dar acceso</string>
+    <string name="download_zip_copy_skip">Descargar sin la copia</string>
+    <string name="install_failed_title">No se instaló</string>
+    <string name="instance_version">versión %1$s</string>
+    <string name="mods_install_zip_hint">Para instalar varios mods a la vez, ponlos todos en un solo ZIP.</string>
 </resources>

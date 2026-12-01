@@ -12,13 +12,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Smart Prison Architect mod importer. A PA mod root is identified by {@code manifest.txt}
- * (normally beside {@code data/} and {@code thumbnail.png}). Wrapping archive folders are stripped
- * and each detected root is extracted into the instance's {@code .Prison Architect/mods} folder.
+ * Dwarf Fortress mod importer. A mod root is identified by {@code info.txt} (the file that names
+ * the mod's ID, version and title, beside {@code objects/}, {@code graphics/} and so on). Wrapping
+ * archive folders are stripped and each root is extracted into the game's {@code mods} folder,
+ * where the game lists it for a new world. A root inside another root is part of that mod.
  */
 public final class ModImporter {
 
-    private static final String MARKER = "manifest.txt"; // matched case-insensitively
+    private static final String MARKER = "info.txt"; // matched case-insensitively
 
     public static final class Result {
         public final List<String> imported = new ArrayList<>();
@@ -50,17 +51,23 @@ public final class ModImporter {
                     if (!roots.contains(prefix)) roots.add(prefix);
                 }
             }
+            // A root inside another root is a file of that mod, not a mod of its own.
+            List<String> nested = new ArrayList<>();
+            for (String a : roots)
+                for (String b : roots)
+                    if (!a.equals(b) && a.startsWith(b)) nested.add(a);
+            roots.removeAll(nested);
             if (roots.isEmpty()) {
-                r.errors.add("No Prison Architect mod found (missing manifest.txt).");
+                r.errors.add("No Dwarf Fortress mod found (missing info.txt).");
                 return r;
             }
 
             if (!modsDir.exists() && !modsDir.mkdirs()) {
-                r.errors.add("Cannot create Prison Architect mods folder: " + modsDir);
+                r.errors.add("Cannot create the game's mods folder: " + modsDir);
                 return r;
             }
 
-            // 2. Extract each mod root into .Prison Architect/mods/<folderName>.
+            // 2. Extract each mod root into mods/<folderName>.
             for (String prefix : roots) {
                 String destName = sanitize(lastSegment(prefix));
                 if (destName.isEmpty()) destName = sanitize(fallbackName);

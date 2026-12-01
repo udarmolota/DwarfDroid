@@ -57,9 +57,8 @@ public class InstallContentFragment extends Fragment {
         super.onViewCreated(v, savedInstanceState);
         spInstance = v.findViewById(R.id.sp_install_instance);
         tabsType   = v.findViewById(R.id.tabs_install_type);
-        // Tab 0 = mod, tab 1 = DLC; the order is the contract the install button reads.
-        tabsType.addTab(tabsType.newTab().setText(R.string.install_content_mod));
-        tabsType.addTab(tabsType.newTab().setText(R.string.install_content_dlc));
+        // Dwarf Fortress content is mods only (no DLC folder to choose): the type tabs stay hidden.
+        tabsType.setVisibility(View.GONE);
         tvFile     = v.findViewById(R.id.tv_install_file);
         Button btnPick = v.findViewById(R.id.btn_install_pick);
         Button btnGo   = v.findViewById(R.id.btn_install_go);
@@ -103,8 +102,7 @@ public class InstallContentFragment extends Fragment {
                 return;
             }
             GameInstance inst = instances.get(idx);
-            boolean intoData = tabsType.getSelectedTabPosition() == 1;   // see the tab order above
-            ContentInstaller.install(requireActivity(), selectedZip, inst, intoData);
+            ContentInstaller.install(requireActivity(), selectedZip, inst);
         });
     }
 

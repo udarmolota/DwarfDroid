@@ -99,14 +99,15 @@ import kotlinx.coroutines.GlobalScope;
  * download + decrypt + decompress each chunk) — all reusing JavaSteam's CDN {@link Client} and crypto,
  * just skipping the buggy file-type gate.
  *
- * DwarfDroid accepts only Prison Architect Workshop items (consumer app 233450). Output: each item is
- * packed into /Download/DwarfDroid/&lt;title&gt;_&lt;id&gt;.zip; ModImporter later unwraps the
- * manifest.txt root into the selected instance's .Prison Architect/mods directory.
+ * DwarfDroid accepts only Dwarf Fortress Workshop items (consumer app 975370; an anonymous download
+ * of one was checked on 2026-11-29 with DepotDownloader). Output: each item is packed into
+ * /Download/DwarfDroid/&lt;title&gt;_&lt;id&gt;.zip; ModImporter later unwraps the info.txt root into
+ * the selected instance's mods folder.
  */
 public class SteamAnonModDownloader implements Runnable, Cancellable {
 
     private static final String TAG = "DwarfDroid/AnonMod";
-    private static final int PRISON_ARCHITECT_APP_ID = 233450;
+    private static final int DWARF_FORTRESS_APP_ID = 975370;
 
     public interface Listener {
         void onProgress(String message);
@@ -249,7 +250,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                 if (!work.mkdirs()) { progress("✗ " + id + ": cannot create work dir"); skipped++; continue; }
 
                 try {
-                    if (downloadOne(cdn, id, work) && containsManifestTxt(work)) {
+                    if (downloadOne(cdn, id, work) && containsInfoTxt(work)) {
                         // Informative name: "<Mod Title>_<id>.zip" (id kept for uniqueness/traceability).
                         File zip = new File(downloadsDir, sanitizeFileName(lastTitle) + "_" + id + ".zip");
                         ZipUtil.zipDir(work, zip);
@@ -257,14 +258,12 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                         progress("✓ " + id + " → " + zip.getAbsolutePath());
                         ok++;
                     } else {
-                        progress("✗ " + id + " — nothing usable downloaded "
-                                + "(if it needs ownership, use the browser/ggntw option).");
+                        progress("✗ " + id + " — nothing usable downloaded (no info.txt).");
                         skipped++;
                     }
                 } catch (Throwable t) {
                     Log.e(TAG, "item " + id + " failed", t);
-                    progress("✗ " + id + " — " + describe(t)
-                            + " (if it needs ownership, use the browser/ggntw option).");
+                    progress("✗ " + id + " — " + describe(t));
                     skipped++;
                 }
                 deleteRecursive(work);
@@ -285,7 +284,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
      * enumerating /storage/emulated/0 directly; without this scan the ZIP exists on disk but is
      * invisible in the picker used by "Install downloaded mod" until a reboot/rescan.
      */
-    private static void publishDownload(File file) {
+    static void publishDownload(File file) {
         if (DwarfDroidApplication.APP == null || file == null || !file.isFile()) return;
         CountDownLatch indexed = new CountDownLatch(1);
         try {
@@ -318,9 +317,9 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         int appId = info.consumerAppId;
         progress("item '" + info.title + "' → app " + appId);
 
-        if (appId != PRISON_ARCHITECT_APP_ID) {
+        if (appId != DWARF_FORTRESS_APP_ID) {
             progress("✗ Workshop item belongs to app " + appId
-                    + ", not Prison Architect (233450).");
+                    + ", not Dwarf Fortress (975370).");
             return false;
         }
 
@@ -659,14 +658,14 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         return s.isEmpty() ? "workshop" : s;
     }
 
-    /** PA mod roots contain manifest.txt (normally beside data/ and thumbnail.png). */
-    private static boolean containsManifestTxt(File dir) {
+    /** Dwarf Fortress mod roots contain info.txt. */
+    private static boolean containsInfoTxt(File dir) {
         File[] kids = dir.listFiles();
         if (kids == null) return false;
         for (File f : kids) {
             if (f.isDirectory()) {
-                if (containsManifestTxt(f)) return true;
-            } else if (f.getName().equalsIgnoreCase("manifest.txt")) {
+                if (containsInfoTxt(f)) return true;
+            } else if (f.getName().equalsIgnoreCase("info.txt")) {
                 return true;
             }
         }

@@ -62,6 +62,20 @@
                         android:text="@string/launcher_empty_guide"
                         android:textAppearance="?attr/textAppearanceBodyMedium" />
 
+                    <!-- The DepotDownloader command for players who would rather not sign in to Steam
+                         here; selectable, to copy it. -->
+                    <TextView
+                        android:id="@+id/tv_empty_command"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/colorSurfaceVariant"
+                        android:fontFamily="monospace"
+                        android:padding="8dp"
+                        android:text="@string/launcher_empty_command"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textIsSelectable="true" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_empty_steam"
                         android:layout_width="match_parent"

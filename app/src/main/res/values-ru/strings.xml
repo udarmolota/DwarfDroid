@@ -13,7 +13,7 @@
     <string name="no_instances">Нет установленных инстансов</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Как начать</string>
-    <string name="launcher_empty_guide">DwarfDroid запускает Linux-версию Dwarf Fortress — сама игра в комплект не входит. Её продают в Steam: если она есть на вашем аккаунте, скачайте её прямо здесь. Можно и положить на устройство .zip с Linux-папкой игры и выбрать его в пункте «Добавить игру (инстанс)».</string>
+    <string name="launcher_empty_guide">DwarfDroid запускает Linux-версию Dwarf Fortress — сама игра в комплект не входит. Если она куплена у вас в Steam, скачайте её прямо здесь, на вкладке «Игра». Не хотите вводить свои данные Steam в лаунчер? Скачайте Linux-версию на ПК программой DepotDownloader (github.com/SteamRE/DepotDownloader) командой ниже, упакуйте получившуюся папку в zip, положите на устройство и выберите в пункте «Добавить игру (инстанс)».</string>
     <string name="launcher_empty_steam">Скачать из Steam</string>
     <string name="launcher_empty_quick_start">Быстрый старт</string>
     <string name="choose_instance_prompt">— Выберите инстанс —</string>
@@ -85,7 +85,7 @@
     <string name="hud_fps">Только FPS (слева вверху)</string>
     <string name="hud_full">Инфо-панель</string>
     <string name="fps_cap_label">Ограничение FPS</string>
-    <string name="fps_cap_hint">Ограничивает лишние кадры, снижая нагрев и расход батареи. Для Prison Architect обычно достаточно 60 FPS; 30 FPS — для слабых телефонов.</string>
+    <string name="fps_cap_hint">Как часто перерисовывается картинка. На скорость игры не влияет; для Dwarf Fortress хватает 30, это экономит батарею.</string>
     <string name="texq_label">Использование памяти текстурами</string>
     <string name="texq_hint">Экономный режим использует штатный безопасный режим Prison Architect: очень большие изображения уменьшаются до загрузки в GPU. Игра быстрее запускается и расходует заметно меньше памяти, но крупные текстуры становятся мягче.</string>
     <string name="texq_no">Оригинальное качество</string>
@@ -95,6 +95,11 @@
     <string name="fps_cap_60">60 FPS</string>
     <string name="fps_cap_120">120 FPS</string>
     <string name="fps_cap_off">Без ограничения</string>
+    <string name="sim_cap_label">Ограничение симуляции</string>
+    <string name="sim_cap_hint">Шагов мира в секунду — как быстро идёт время в игре. 100 — обычная скорость. При 50 или 30 время идёт медленнее, а пока телефон успевает больше, процессор отдыхает между шагами: меньше нагрев и расход батареи. Генерация мира всегда идёт на полной скорости.</string>
+    <string name="sim_cap_100">100 — обычная скорость</string>
+    <string name="sim_cap_50">50 — вдвое медленнее</string>
+    <string name="sim_cap_30">30 — медленно, меньше всего греет</string>
     <string name="render_res_label">Разрешение рендера</string>
     <string name="render_res_relative">Во весь экран</string>
     <string name="render_res_fixed_169">С чёрными полями 1280×720 — самый быстрый режим</string>
@@ -145,10 +150,10 @@
     <string name="custom_driver_removed">Свой драйвер удалён</string>
     <string name="nav_new_instance">Добавить игру (инстанс)</string>
     <string name="nav_download_game">Игра из Steam</string>
-    <string name="nav_download_mods">Моды из Мастерской</string>
-    <string name="nav_install_content">Установить мод / DLC (ZIP)</string>
+    <string name="nav_download_mods">Steam Workshop</string>
+    <string name="nav_install_content">Установить мод (ZIP)</string>
     <string name="nav_custom_driver">Свой Vulkan-драйвер</string>
-    <string name="install_content_note">Выберите .zip с модом на телефоне, укажите инстанс и тип, затем «Установить».</string>
+    <string name="install_content_note">Выберите .zip с модом на телефоне и игру, затем «Установить». Мод попадёт в папку mods игры; выберите его при создании нового мира.</string>
     <string name="install_content_instance">Установить в инстанс</string>
     <string name="install_content_type">Тип</string>
     <string name="install_content_mod">МОДЫ</string>
@@ -159,7 +164,7 @@
 
     <!-- Экран загрузки -->
     <string name="download_game_title">Загрузка Dwarf Fortress из Steam</string>
-    <string name="download_mods_title">Моды Prison Architect из Мастерской</string>
+    <string name="download_mods_title">Моды Dwarf Fortress из Мастерской</string>
     <string name="download_version_note">Загружает Linux-версию прямо в новый инстанс: около 1,5 ГБ, в основном звуки игры. Игра должна быть на вашем аккаунте Steam. Если загрузка прервётся, нажмите «Загрузить» ещё раз с тем же именем инстанса — она продолжится.</string>
     <string name="download_instance_hint">Имя инстанса (например, DwarfFortress)</string>
     <string name="download_user_hint">Логин Steam</string>
@@ -169,7 +174,7 @@
     <string name="download_tab_game">Игра</string>
     <string name="download_tab_mods">Моды</string>
     <string name="download_install_content">Установить скачанный мод в инстанс…</string>
-    <string name="download_mods_note">Скачивание модов Prison Architect по ID Мастерской (число в …/sharedfiles/filedetails/?id=ЧИСЛО). Аккаунт и вход в Steam не нужны. Несколько ID можно указать через пробел. Каждый мод сохраняется в .zip в /Download/DwarfDroid.</string>
+    <string name="download_mods_note">Скачивание модов Dwarf Fortress по ID Мастерской (число в …/sharedfiles/filedetails/?id=ЧИСЛО). Аккаунт и вход в Steam не нужны. Несколько ID можно указать через пробел. Каждый мод сохраняется в .zip в /Download/DwarfDroid; установите его в игру кнопкой ниже и выберите при создании нового мира. Моды, которым нужен DFHack, работать не будут.</string>
     <string name="download_mods_hint">ID Мастерской — через пробел</string>
     <string name="download_mods_hint_single">ID Мастерской</string>
     <string name="download_mods_start">Скачать моды</string>
@@ -247,7 +252,7 @@
     <string name="controls_imported">Раскладка управления импортирована в %1$s. Перезапустите игру, чтобы она применилась.</string>
     <string name="controls_import_failed">Не удалось импортировать: %1$s</string>
     <string name="transfer_mods">Моды</string>
-    <string name="transfer_mods_hint">Импорт: .zip с модом (папка с manifest.txt), ставится в этот инстанс. Мод с такой же папкой заменяется.</string>
+    <string name="transfer_mods_hint">Импорт: .zip с модом (папка с info.txt), ставится в папку mods этой игры. Мод с такой же папкой заменяется.</string>
     <string name="transfer_device">Для всего телефона</string>
     <string name="transfer_device_hint">Свой драйвер Vulkan относится к телефону, а не к инстансу.</string>
     <string name="transfer_driver_button">Свой драйвер</string>
@@ -310,4 +315,37 @@
     <string name="icon_packs_note">Картинки сразу на все экранные кнопки, набором, а не по одной. Выбери инстанс и нажми «Применить» у набора; кнопки, для которых в наборе нет картинки, остаются с текстом.</string>
     <string name="icon_packs_title">Наборы иконок</string>
     <string name="nav_icon_packs">Иконки кнопок</string>
+    <!-- Mods screen (ModsFragment, from Syxdroid) -->
+    <string name="nav_mods">Моды</string>
+    <string name="bottom_nav_workshop">Мастерская</string>
+    <string name="mods_choose_instance">Выберите игру…</string>
+    <string name="mods_game_running">Игра запущена: моды можно менять, когда вы из неё выйдете.</string>
+    <string name="mods_enable_all">Включить все показанные</string>
+    <string name="mods_disable_all">Выключить все показанные</string>
+    <string name="mods_hint">Включённые моды игра предлагает при создании нового мира (Create New World → Mods). Уже созданные миры сохраняют свои моды.</string>
+    <string name="mods_install_zip">Установить из ZIP…</string>
+    <string name="mods_search">Поиск модов</string>
+    <string name="mods_empty">Модов пока нет. Скачайте их во вкладке Мастерская или установите ZIP.</string>
+    <string name="mods_active">Включены (%1$d)</string>
+    <string name="mods_inactive">Выключены (%1$d)</string>
+    <string name="mods_switch_failed">Не удалось переместить папку мода.</string>
+    <string name="mods_enabled_n">Включено модов: %1$d.</string>
+    <string name="mods_disabled_n">Выключено модов: %1$d.</string>
+    <string name="mods_installing">Установка…</string>
+    <string name="mods_installed">Установлено: %1$s</string>
+    <string name="mods_install_failed">Не удалось установить: %1$s</string>
+    <string name="mod_delete_title">Удалить %1$s?</string>
+    <string name="mod_delete_message">Папка мода удаляется из этой игры. Миры, которые уже используют мод, сохраняют свою копию.</string>
+    <string name="mod_delete_confirm">Удалить</string>
+    <string name="mods_author">Автор: %1$s</string>
+    <string name="mods_mod_version">Версия: %1$s</string>
+    <string name="mods_workshop_item">Мастерская: %1$d</string>
+    <string name="mods_folder">Папка: %1$s</string>
+    <string name="install_windows_build">Это Windows-версия Dwarf Fortress, а DwarfDroid работает с Linux-версией. Ничего не установлено.</string>
+    <string name="download_zip_copy_access">При загрузке игры её копия в zip сохраняется в Download/DwarfDroid (около 1,4 ГБ) — чтобы хранить её или перенести на ПК. Для этой папки нужен доступ ко всем файлам.</string>
+    <string name="download_zip_copy_grant">Дать доступ</string>
+    <string name="download_zip_copy_skip">Скачать без копии</string>
+    <string name="install_failed_title">Не установлено</string>
+    <string name="instance_version">версия %1$s</string>
+    <string name="mods_install_zip_hint">Чтобы установить сразу несколько модов, упакуйте их все в один ZIP.</string>
 </resources>

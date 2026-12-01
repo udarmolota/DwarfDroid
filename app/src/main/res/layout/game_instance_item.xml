@@ -46,13 +46,16 @@
                 android:ellipsize="end"
                 android:maxLines="1" />
 
-            <!--TextView
-                android:id="@+id/instance_item_subtitle"
+            <!-- The game's version, small, under the name ("version 53.17"). -->
+            <TextView
+                android:id="@+id/instance_item_version"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="15dp"
+                android:alpha="0.7"
                 android:ellipsize="end"
-                android:maxLines="1" /-->
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Three icons kept snug: 40dp width (vs the default 48dp) and no gaps, so ⋮/gear/play sit

@@ -24,7 +24,9 @@ import java.util.function.Consumer;
  *       sound plugins; neither dwarfort nor libg_src_lib.so references them, and the first needs a
  *       libfmod.so.13 that is not shipped;</li>
  *   <li>{@code compress_bitmaps.bat}: a Windows script;</li>
- *   <li>the text files readme, release notes, file changes and command line.</li>
+ *   <li>the text files readme, release notes, file changes and command line;</li>
+ *   <li>from a zip of the Windows Steam folder with the Linux files added: Dwarf Fortress.exe and
+ *       the .dll files at the top level (depot 975372).</li>
  * </ul>
  * Kept: the five binaries (libsteam_api.so is a DT_NEEDED of dwarfort), {@code licenses/} and all
  * of {@code data/}.
@@ -57,6 +59,20 @@ public final class DwarfFortressCleanup {
                 removed.add(name);
             } catch (IOException e) {
                 if (progress != null) progress.accept("Could not remove " + name + ": " + e.getMessage());
+            }
+        }
+        // A zip of the Windows Steam folder with the Linux files added: its Windows program and
+        // libraries (Dwarf Fortress.exe, SDL2.dll, fmod.dll, steam_api64.dll, ...) are not used.
+        File[] windows = gameDir.listFiles((d, n) -> {
+            String l = n.toLowerCase(java.util.Locale.ROOT);
+            return l.endsWith(".dll") || l.equals("dwarf fortress.exe");
+        });
+        if (windows != null) {
+            for (File f : windows) {
+                if (!f.isFile()) continue;
+                long size = f.length();
+                if (f.delete()) { bytes[0] += size; removed.add(f.getName()); }
+                else if (progress != null) progress.accept("Could not remove " + f.getName());
             }
         }
         if (progress != null && !removed.isEmpty()) {

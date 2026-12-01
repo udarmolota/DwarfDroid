@@ -11,10 +11,12 @@
             android:id="@+id/action_custom_driver"
             android:icon="@drawable/mt_icon_settings"
             android:title="@string/nav_custom_driver" />
+        <!-- Mods of an instance: on / off, install from a ZIP, delete (ModsFragment, from Syxdroid).
+             It replaces the old "Install mod (ZIP)" row, which it covers. -->
         <item
-            android:id="@+id/action_install_content"
+            android:id="@+id/action_mods"
             android:icon="@drawable/mt_icon_mods"
-            android:title="@string/nav_install_content" />
+            android:title="@string/nav_mods" />
     </group>
 
     <!-- 2) On-screen controls: the layout editor and the icon packs for its buttons. The editor
