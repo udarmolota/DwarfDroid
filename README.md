@@ -8,31 +8,43 @@ by or affiliated with Bay 12 Games or Kitfox Games.
 
 ## State
 
-Early. On the one phone it has been tried on (Galaxy S25 Ultra) the game starts, draws, takes
-touch and keyboard input, plays sound and exits back to the launcher. An instance is made either
-by downloading the game from the player's own Steam account (the Game tab of the bottom bar:
-app 975370, depots 975371 for the shared data and 975373 for the Linux binaries, newest public
-build) or from a zip of the game folder.
+Alpha (0.1.0). Tested on one phone (Galaxy S25 Ultra, Snapdragon 8 Elite): the game installs,
+starts, draws, takes touch and keyboard input, plays sound, saves and exits back to the launcher.
+An instance is made either by downloading the game from the player's own Steam account (the Game
+tab: app 975370, depots 975371 for the shared data and 975373 for the Linux binaries, newest
+public build) or from a zip of the game folder.
 
-The launcher itself is still [PriDroid](https://github.com/udarmolota/pridroid) 0.1.5 under a new
-name: most screens, texts and settings were written for Prison Architect and have not been
-adapted yet. The launch path is Dwarf Fortress's own. The on-screen controls and their editor
-(left menu) come from OxyDroid; the bundled layout is a first, provisional one for Dwarf Fortress.
+What there is:
+
+- on-screen controls with an editor (left menu); pinch to zoom, two fingers to move the map;
+- the Workshop tab (Dwarf Fortress mods without signing in) and a Mods screen (on / off, install
+  a ZIP, delete);
+- import and export of saves and game settings;
+- per-game settings: interface size, frame rate limit, simulation limit; the game is frozen while
+  the launcher is in the background;
+- Dwarf Fortress news from Steam on the main screen.
+
+Not yet: DFHack (mods that need it do not work); the Windows version of the game does not run.
+
+The launcher grew out of [PriDroid](https://github.com/udarmolota/pridroid) 0.1.5; the controls
+and their editor come from OxyDroid, the Mods screen from Syxdroid.
 
 ## Getting the game without signing in to Steam here
 
 The Game tab downloads the game with your Steam account and also leaves a zip copy of it in
-`Download/DwarfDroid`. If you would rather not enter your Steam account in the launcher, download
-the Linux version on a PC with [DepotDownloader](https://github.com/SteamRE/DepotDownloader):
+`Download/DwarfDroid`. If you would rather not enter your Steam account in the launcher, your own
+Steam on a PC can download the Linux version:
 
-```
-DepotDownloader -app 975370 -depot 975371 -depot 975373 -username YOURUSERNAME -password YOURPASSWORD
-```
+1. With Steam running, open `steam://open/console` in a browser.
+2. Run `download_depot 975370 975371` (the game data, about 1.4 GB) and wait for
+   "Depot download complete"; then run `download_depot 975370 975373` (the Linux program).
+3. Put the files of both folders, `Steam\steamapps\content\app_975370\depot_975371` and
+   `depot_975373`, together in one folder and zip it.
+4. Copy the zip to the phone and add it with "Add game instance".
 
-(975371 is the game data, 975373 the Linux program.) Zip the folder it makes, copy the zip to the
-phone and pick it in "Add game instance". A Linux Steam folder
-(`~/.steam/steam/steamapps/common/Dwarf Fortress`) can be zipped the same way. The Windows version
-does not run; the installer says so.
+A Linux Steam folder (`~/.steam/steam/steamapps/common/Dwarf Fortress`) can be zipped the same
+way. The Windows version does not run; the installer says so. The in-app wiki has the same steps
+in four languages.
 
 The launcher adds the x86_64 SDL2, SDL2_image and libpng12 it needs and removes files the game
 does not use on the phone.
@@ -59,5 +71,4 @@ the launcher's own box64 fork.
 
 ## Licence
 
-GPL-3.0, see `LICENSE` and `NOTICE`. `NOTICE` is still PriDroid's, with the project name
-replaced.
+GPL-3.0, see `LICENSE` and `NOTICE`.

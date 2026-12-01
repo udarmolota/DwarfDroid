@@ -62,26 +62,22 @@
                         android:text="@string/launcher_empty_guide"
                         android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-                    <!-- The DepotDownloader command for players who would rather not sign in to Steam
-                         here; selectable, to copy it. -->
-                    <TextView
-                        android:id="@+id/tv_empty_command"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="?attr/colorSurfaceVariant"
-                        android:fontFamily="monospace"
-                        android:padding="8dp"
-                        android:text="@string/launcher_empty_command"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textIsSelectable="true" />
-
+                    <!-- Three equal buttons: the Steam download (the Game tab), the steps for
+                         downloading on a PC with one's own Steam (wiki "pc-download"), and the
+                         quick start. -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_empty_steam"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:text="@string/launcher_empty_steam" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_empty_pc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/launcher_empty_pc" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_empty_quick_start"
@@ -92,8 +88,11 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Log header row (sits right under the instances list) -->
+            <!-- Log header row (sits right under the instances list). The header and the log are
+                 hidden while the log is empty (LauncherFragment.updateLogVisibility). -->
             <LinearLayout
+                android:id="@+id/ll_log_header"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -123,6 +122,7 @@
 
             <ScrollView
                 android:id="@+id/scroll_log"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
                 android:background="#14000000">
@@ -136,6 +136,30 @@
                     android:padding="8dp" />
 
             </ScrollView>
+
+            <!-- Dwarf Fortress news (the developers' Steam announcements), filled by
+                 LauncherFragment.showNews; hidden until there is something to show. -->
+            <LinearLayout
+                android:id="@+id/ll_news"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/news_title"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                <LinearLayout
+                    android:id="@+id/ll_news_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

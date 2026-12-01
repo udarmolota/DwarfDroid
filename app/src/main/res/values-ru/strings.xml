@@ -13,7 +13,7 @@
     <string name="no_instances">Нет установленных инстансов</string>
     <!-- Getting-started card on the launcher screen, shown while no instance exists yet. -->
     <string name="launcher_empty_title">Как начать</string>
-    <string name="launcher_empty_guide">DwarfDroid запускает Linux-версию Dwarf Fortress — сама игра в комплект не входит. Если она куплена у вас в Steam, скачайте её прямо здесь, на вкладке «Игра». Не хотите вводить свои данные Steam в лаунчер? Скачайте Linux-версию на ПК программой DepotDownloader (github.com/SteamRE/DepotDownloader) командой ниже, упакуйте получившуюся папку в zip, положите на устройство и выберите в пункте «Добавить игру (инстанс)».</string>
+    <string name="launcher_empty_guide">DwarfDroid запускает Linux-версию Dwarf Fortress — сама игра в комплект не входит. Если она куплена у вас в Steam, скачайте её прямо здесь, на вкладке «Игра». Не хотите вводить свои данные Steam в лаунчер? Скачайте игру на ПК своим Steam и добавьте её сюда в zip.</string>
     <string name="launcher_empty_steam">Скачать из Steam</string>
     <string name="launcher_empty_quick_start">Быстрый старт</string>
     <string name="choose_instance_prompt">— Выберите инстанс —</string>
@@ -116,7 +116,7 @@
     <string name="link_support">Поддержать разработчика</string>
     <string name="link_soon">Скоро</string>
     <string name="nav_label_donate">Донат</string>
-    <string name="zomdroid_dialog_message">Zomdroid запускает Project Zomboid на Android — так же, как DwarfDroid запускает Prison Architect. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
+    <string name="zomdroid_dialog_message">Zomdroid запускает Project Zomboid на Android — так же, как DwarfDroid запускает Dwarf Fortress. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/Zomdroid/releases</string>
     <string name="bug_report_subject">DWARFDROID REPORT %1$s</string>
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <string name="donate_title">Поддержать разработку</string>
@@ -134,7 +134,7 @@
     <string name="nav_launcher">Лаунчер</string>
     <string name="nav_settings">Настройки</string>
     <string name="app_settings_theme">Тема</string>
-    <string name="app_settings_note">Игровые настройки (рендерер, драйвер, отладка, масштаб, управление) у каждого инстанса свои — откройте их по шестерёнке на карточке игры.</string>
+    <string name="app_settings_note">Игровые настройки (экран, размер интерфейса, частота кадров, ограничение симуляции, управление) у каждой игры свои — откройте их по шестерёнке на карточке игры.</string>
     <string name="theme_system">Как в системе</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
@@ -288,7 +288,7 @@
     <string name="bug_report_preparing">Готовлю отчёт…</string>
     <!-- "What's new" (LauncherFragment.maybeShowReleaseNotes) -->
     <string name="release_notes_title">Что нового в v%1$s</string>
-    <string name="release_notes_body">– Инфо-панель производительности\nНастройки → Частота кадров → Показ в игре: Выкл, Только FPS или Инфо-панель.\n\n– Иконки на экранных кнопках\nНа кликах, скоростях 1–3, повороте, паузе, меню, клавиатуре и кнопке скрытия управления теперь картинки вместо букв. Сохранённые раскладки тоже их получат; кнопки, которые вы переименовали, сохранят ваш текст.\n\n– Один экран для импорта и экспорта\n\n– «Сообщить об ошибке» теперь отдельный экран\n\n– Обновлённый рендерер NG-GL4ES с исправлениями и ускорениями из Zomdroid</string>
+    <string name="release_notes_body">Первая альфа: Dwarf Fortress (Steam, Linux-версия 53.17) на Android.\n\n– Игру можно скачать на вкладке «Игра» со своего аккаунта Steam (копия zip остаётся в Download/DwarfDroid) или установить из zip Linux-папки игры — если не хотите входить здесь, на главном экране есть ссылка на инструкцию, как скачать игру на ПК своим Steam.\n\n– Экранное управление с редактором (левое меню); щипок — масштаб, двумя пальцами — перемещение карты.\n\n– Вкладка «Мастерская»: моды Dwarf Fortress без входа в Steam. Экран «Моды» (левое меню): включение и выключение модов, установка из ZIP.\n\n– Импорт и экспорт сохранений и настроек игры.\n\n– Настройки игры: размер интерфейса, частота кадров, ограничение симуляции. Игра встаёт на паузу, когда вы из неё выходите.\n\nПока нет: DFHack и модов, которым он нужен; Windows-версия не запускается. Проверено на телефоне со Snapdragon 8 Elite — будем рады отчётам с других телефонов.</string>
 
     <!-- On-screen controls editor, from OxyDroid -->
     <string name="control_element_icon_from_pack">Из набора…</string>
@@ -348,4 +348,13 @@
     <string name="install_failed_title">Не установлено</string>
     <string name="instance_version">версия %1$s</string>
     <string name="mods_install_zip_hint">Чтобы установить сразу несколько модов, упакуйте их все в один ZIP.</string>
+    <string name="news_title">Новости Dwarf Fortress</string>
+    <string name="rimdroid_dialog_message">RimDroid запускает RimWorld на Android — так же, как DwarfDroid запускает Dwarf Fortress. Тот же автор, тот же подход.\n\nhttps://github.com/udarmolota/RimDroid/releases</string>
+    <string name="launcher_empty_pc">Как скачать на ПК</string>
+    <string name="install_progress_title">Установка игры</string>
+    <string name="install_step_copy">Копирование архива…</string>
+    <string name="install_step_check">Проверка архива…</string>
+    <string name="install_step_extract">Распаковка игры…</string>
+    <string name="install_step_libs">Добавление библиотек…</string>
+    <string name="install_step_cleanup">Удаление ненужных файлов…</string>
 </resources>

@@ -116,8 +116,6 @@ public class TransferFragment extends Fragment {
         v.findViewById(R.id.btn_transfer_settings_export).setOnClickListener(b -> startExport(SETTINGS));
         v.findViewById(R.id.btn_transfer_controls_import).setOnClickListener(b -> startImport(CONTROLS));
         v.findViewById(R.id.btn_transfer_controls_export).setOnClickListener(b -> startExport(CONTROLS));
-        v.findViewById(R.id.btn_transfer_driver).setOnClickListener(b ->
-                Navigation.findNavController(v).navigate(R.id.action_open_custom_driver));
     }
 
     @Override

@@ -1,16 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 1) Set up an instance: add it, pick a GPU driver, install mods/DLC -->
+    <!-- 1) Set up an instance: add it, manage its mods. (Dwarf Fortress draws on the CPU: the
+         GPU driver screen inherited from PriDroid is not offered.) -->
     <group android:id="@+id/group_game" android:checkableBehavior="none">
         <item
             android:id="@+id/action_install_instance"
             android:icon="@drawable/mt_icon_add"
             android:title="@string/nav_new_instance" />
-        <item
-            android:id="@+id/action_custom_driver"
-            android:icon="@drawable/mt_icon_settings"
-            android:title="@string/nav_custom_driver" />
         <!-- Mods of an instance: on / off, install from a ZIP, delete (ModsFragment, from Syxdroid).
              It replaces the old "Install mod (ZIP)" row, which it covers. -->
         <item

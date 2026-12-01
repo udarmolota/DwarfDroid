@@ -11,15 +11,14 @@ WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
 DwarfDroid is derived from PriDroid (https://github.com/udarmolota/pridroid,
-GPL-3.0, same author), version 0.1.5. The rest of this file is PriDroid's notice
-with the project name replaced; it still describes Prison Architect and is to be
-rewritten for Dwarf Fortress as the launcher is adapted.
+GPL-3.0, same author), version 0.1.5, and takes parts from the author's other
+launchers (RimDroid, OxyDroid, Syxdroid), as noted below and in the sources.
 
-DwarfDroid does NOT include or distribute Prison Architect or any of its assets.
-Prison Architect is a proprietary game published by Paradox Interactive and
-originally developed by Introversion Software; users supply their own copy of
-the x86_64 Linux build. DwarfDroid only translates and launches that copy. This
-project is not affiliated with, endorsed by or connected to either company.
+DwarfDroid does NOT include or distribute Dwarf Fortress or any of its assets.
+Dwarf Fortress is a proprietary game by Bay 12 Games, published by Kitfox Games;
+users supply their own copy of the x86_64 Linux build (the Steam version).
+DwarfDroid only translates and launches that copy. This project is not
+affiliated with, endorsed by or connected to Bay 12 Games or Kitfox Games.
 
 ================================================================================
 THIRD-PARTY COMPONENTS

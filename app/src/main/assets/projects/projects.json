@@ -64,11 +64,11 @@
     {
       "name": "DwarfDroid",
       "description": {
-        "en": "A launcher that runs Prison Architect on Android.",
-        "ru": "Лаунчер, который запускает Prison Architect на Android.",
-        "zh": "在 Android 上运行 Prison Architect 的启动器。",
-        "pt": "Um launcher que roda Prison Architect no Android.",
-        "in": "Launcher yang menjalankan Prison Architect di Android."
+        "en": "A launcher that runs Dwarf Fortress on Android.",
+        "ru": "Лаунчер, который запускает Dwarf Fortress на Android.",
+        "zh": "在 Android 上运行 Dwarf Fortress 的启动器。",
+        "pt": "Um launcher que roda Dwarf Fortress no Android.",
+        "in": "Launcher yang menjalankan Dwarf Fortress di Android."
       },
       "icon": "https://raw.githubusercontent.com/udarmolota/projects/main/icons/project_dwarfdroid.png",
       "github": "udarmolota/dwarfdroid"

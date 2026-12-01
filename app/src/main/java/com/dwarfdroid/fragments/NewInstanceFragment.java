@@ -48,14 +48,57 @@ public class NewInstanceFragment extends Fragment {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    /** The install dialog (Zomdroid-style): the current step and a progress bar. */
+    @androidx.annotation.Nullable private androidx.appcompat.app.AlertDialog progressDialog;
+    @androidx.annotation.Nullable private TextView progressStep;
+    @androidx.annotation.Nullable private com.google.android.material.progressindicator.LinearProgressIndicator progressBar;
+
+    private void showProgress(String step, int percent) {
+        if (!isAdded()) return;
+        if (progressDialog == null) {
+            View box = getLayoutInflater().inflate(R.layout.dialog_install_progress, null);
+            progressStep = box.findViewById(R.id.tv_install_step);
+            progressBar = box.findViewById(R.id.lpi_install);
+            progressDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.install_progress_title)
+                    .setView(box)
+                    .setCancelable(false)
+                    .show();
+        }
+        if (progressStep != null) progressStep.setText(step);
+        if (progressBar != null) {
+            boolean wantIndeterminate = percent < 0;
+            if (progressBar.isIndeterminate() != wantIndeterminate) {
+                progressBar.setVisibility(View.INVISIBLE);   // switching mode needs it hidden
+                progressBar.setIndeterminate(wantIndeterminate);
+                progressBar.setVisibility(View.VISIBLE);
+            }
+            if (!wantIndeterminate) progressBar.setProgressCompat(percent, true);
+        }
+    }
+
+    private void hideProgress() {
+        if (progressDialog != null) progressDialog.dismiss();
+        progressDialog = null;
+        progressStep = null;
+        progressBar = null;
+    }
+
     private final BroadcastReceiver installerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context ctx, Intent intent) {
             String action = intent.getAction();
-            if (InstallerService.BROADCAST_DONE.equals(action)) {
+            if (InstallerService.BROADCAST_PROGRESS.equals(action)) {
+                if (!intent.getBooleanExtra(InstallerService.EXTRA_STEP, false)) return;   // log-only line
+                String step = intent.getStringExtra(InstallerService.EXTRA_MESSAGE);
+                int pct = intent.getIntExtra(InstallerService.EXTRA_PERCENT, -1);
+                mainHandler.post(() -> showProgress(step, pct));
+            } else if (InstallerService.BROADCAST_DONE.equals(action)) {
+                mainHandler.post(NewInstanceFragment.this::hideProgress);
                 adviseDriverThenLeave();
             } else if (InstallerService.BROADCAST_ERROR.equals(action)) {
                 mainHandler.post(() -> {
+                    hideProgress();
                     btnInstall.setEnabled(true);
                     btnInstall.setText(R.string.install);
                     String msg = intent.getStringExtra(InstallerService.EXTRA_MESSAGE);
@@ -115,37 +158,34 @@ public class NewInstanceFragment extends Fragment {
         btnInstall.setOnClickListener(v -> startInstall());
 
         IntentFilter f = new IntentFilter();
+        f.addAction(InstallerService.BROADCAST_PROGRESS);
         f.addAction(InstallerService.BROADCAST_DONE);
         f.addAction(InstallerService.BROADCAST_ERROR);
         requireContext().registerReceiver(installerReceiver, f, Context.RECEIVER_NOT_EXPORTED);
     }
 
+    /** The picked file's size from the document provider, or -1. */
+    private long zipSize(Uri uri) {
+        try (android.database.Cursor c = requireContext().getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.SIZE}, null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getLong(0);
+        } catch (RuntimeException ignored) {}
+        return -1;
+    }
+
     @Override
     public void onDestroyView() {
+        hideProgress();
         super.onDestroyView();
         requireContext().unregisterReceiver(installerReceiver);
     }
 
-    /** On install success: detect the GPU, set the recommended driver on the new instance, show a
-     *  one-time dialog, then return to the launcher. */
+    /** On install success: back to the launcher. (PriDroid set a recommended GPU driver here;
+     *  Dwarf Fortress draws on the CPU.) */
     private void adviseDriverThenLeave() {
-        final String inst = lastInstanceName;
-        if (inst == null) { Navigation.findNavController(requireView()).popBackStack(); return; }
-        new Thread(() -> {
-            final com.dwarfdroid.GpuDriverAdvisor.Result r =
-                    com.dwarfdroid.GpuDriverAdvisor.applyRecommendedDriver(inst);
-            mainHandler.post(() -> {
-                if (!isAdded() || getView() == null) return;
-                if (!r.applied) { Navigation.findNavController(requireView()).popBackStack(); return; }
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.driver_auto_set_title)
-                        .setMessage(getString(R.string.driver_auto_set, r.gpuName, r.driverLabel))
-                        .setCancelable(false)
-                        .setPositiveButton(android.R.string.ok,
-                                (d, w) -> Navigation.findNavController(requireView()).popBackStack())
-                        .show();
-            });
-        }, "rd-gpu-advise").start();
+        mainHandler.post(() -> {
+            if (isAdded() && getView() != null) Navigation.findNavController(requireView()).popBackStack();
+        });
     }
 
     /** "RimWorld", or "RimWorld-2"/"-3"/... — the first name with no existing instance directory.
@@ -190,6 +230,9 @@ public class NewInstanceFragment extends Fragment {
         // seen in a tester's log. The application context outlives the fragment; UI touches go
         // through mainHandler behind an isAdded() check.
         final android.content.Context appCtx = requireContext().getApplicationContext();
+        final String copying = getString(R.string.install_step_copy);
+        final long size = zipSize(selectedZipUri);
+        showProgress(copying, size > 0 ? 0 : -1);
         new Thread(() -> {
             try {
                 File cacheZip = new File(appCtx.getCacheDir(), "instance.zip");
@@ -198,12 +241,26 @@ public class NewInstanceFragment extends Fragment {
                      FileOutputStream out = new FileOutputStream(cacheZip)) {
                     byte[] buf = new byte[65536];
                     int len;
-                    while ((len = in.read(buf)) != -1) out.write(buf, 0, len);
+                    long done = 0;
+                    int shown = 0;
+                    while ((len = in.read(buf)) != -1) {
+                        out.write(buf, 0, len);
+                        done += len;
+                        if (size > 0) {
+                            int pct = (int) (done * 100 / size);
+                            if (pct > shown) {
+                                shown = pct;
+                                final int p = pct;
+                                mainHandler.post(() -> showProgress(copying, p));
+                            }
+                        }
+                    }
                 }
                 InstallerService.startInstallInstance(
                         appCtx, cacheZip.getAbsolutePath(), instanceName);
             } catch (Exception e) {
                 mainHandler.post(() -> {
+                    hideProgress();
                     if (!isAdded() || getView() == null) return;
                     btnInstall.setEnabled(true);
                     btnInstall.setText(R.string.install);

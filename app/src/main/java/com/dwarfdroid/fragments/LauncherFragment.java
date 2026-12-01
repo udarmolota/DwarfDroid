@@ -81,8 +81,18 @@ public class LauncherFragment extends Fragment {
         view.findViewById(R.id.btn_empty_quick_start).setOnClickListener(v ->
                 androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_open_wiki,
                         com.dwarfdroid.fragments.WikiFragment.section("quick-start")));
-        view.findViewById(R.id.btn_empty_steam).setOnClickListener(v ->
-                androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_download_game));
+        view.findViewById(R.id.btn_empty_pc).setOnClickListener(v ->
+                androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_open_wiki,
+                        com.dwarfdroid.fragments.WikiFragment.section("pc-download")));
+        // The Game tab is a bottom-bar screen: select its tab, as a tap on the bar would. Navigating
+        // to it with an action stacked it on top of the home screen, and the bar's Home then did
+        // not bring the home screen back.
+        view.findViewById(R.id.btn_empty_steam).setOnClickListener(v -> {
+            com.google.android.material.bottomnavigation.BottomNavigationView bar =
+                    requireActivity().findViewById(R.id.bottom_nav);
+            if (bar != null) bar.setSelectedItemId(R.id.game_download_fragment);
+            else androidx.navigation.Navigation.findNavController(v).navigate(R.id.action_download_game);
+        });
         btnClearLog        = view.findViewById(R.id.btn_clear_log);
         tvLog              = view.findViewById(R.id.tv_log);
         scrollLog          = view.findViewById(R.id.scroll_log);
@@ -103,6 +113,7 @@ public class LauncherFragment extends Fragment {
             InstallerService.startInstallDeps(requireContext());
         }
         maybeShowReleaseNotes();
+        showNews(view);
     }
 
     /**
@@ -149,6 +160,53 @@ public class LauncherFragment extends Fragment {
     }
 
     // ---- Instances ----------------------------------------------------------
+
+    /** Fetched once per app start; later visits to the home screen show what is cached. */
+    private static boolean newsFetched;
+
+    /**
+     * Dwarf Fortress news under the instances (from OxyDroid): the cached posts at once, then fresh
+     * ones from Steam once per app start (SteamNews). A tap opens the post on Steam.
+     */
+    private void showNews(View view) {
+        android.content.Context app = requireContext().getApplicationContext();
+        fillNews(view, com.dwarfdroid.SteamNews.cached(app));
+        if (newsFetched) return;
+        newsFetched = true;
+        new Thread(() -> {
+            List<com.dwarfdroid.SteamNews.Item> fresh = com.dwarfdroid.SteamNews.fetch(app);
+            if (fresh != null) mainHandler.post(() -> { if (isAdded() && getView() != null) fillNews(getView(), fresh); });
+        }, "df-news").start();
+    }
+
+    private void fillNews(View view, List<com.dwarfdroid.SteamNews.Item> items) {
+        ViewGroup list = view.findViewById(R.id.ll_news_items);
+        list.removeAllViews();
+        view.findViewById(R.id.ll_news).setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        android.content.Context app = requireContext().getApplicationContext();
+        int width = getResources().getDisplayMetrics().widthPixels;
+        java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
+        for (com.dwarfdroid.SteamNews.Item item : items) {
+            View card = LayoutInflater.from(requireContext()).inflate(R.layout.item_news, list, false);
+            ((TextView) card.findViewById(R.id.tv_news_date)).setText(df.format(new java.util.Date(item.date * 1000)));
+            ((TextView) card.findViewById(R.id.tv_news_title)).setText(item.title);
+            TextView snippet = card.findViewById(R.id.tv_news_snippet);
+            snippet.setText(item.snippet);
+            snippet.setVisibility(item.snippet.isEmpty() ? View.GONE : View.VISIBLE);
+            card.setOnClickListener(v -> {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(item.link)));
+                } catch (Exception ignored) {}   // no browser
+            });
+            android.widget.ImageView image = card.findViewById(R.id.iv_news_image);
+            new Thread(() -> {
+                android.graphics.Bitmap bmp = com.dwarfdroid.SteamNews.image(app, item.imageUrl, width);
+                if (bmp != null) mainHandler.post(() -> { image.setImageBitmap(bmp); image.setVisibility(View.VISIBLE); });
+            }, "df-news-image").start();
+            list.addView(card);
+        }
+    }
 
     private void refreshInstances() {
         GameInstanceManager.requireSingleton().reload();
@@ -397,24 +455,10 @@ public class LauncherFragment extends Fragment {
         return "rimworld";
     }
 
-    /** After a ZIP instance install from the launcher button, detect the GPU and set the recommended
-     *  driver on the new instance, then show a one-time dialog (no navigation — already on launcher). */
+    /** After a ZIP install: nothing to advise. (PriDroid picked a GPU driver here; Dwarf Fortress
+     *  draws on the CPU, so the driver does not matter.) */
     private void adviseDriverForPendingInstall() {
-        final String inst = pendingInstallName;
         pendingInstallName = null;
-        if (inst == null) return;
-        new Thread(() -> {
-            final com.dwarfdroid.GpuDriverAdvisor.Result r =
-                    com.dwarfdroid.GpuDriverAdvisor.applyRecommendedDriver(inst);
-            mainHandler.post(() -> {
-                if (!isAdded() || getView() == null || !r.applied) return;
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.driver_auto_set_title)
-                        .setMessage(getString(R.string.driver_auto_set, r.gpuName, r.driverLabel))
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
-            });
-        }, "rd-gpu-advise").start();
     }
 
     // ---- Installer broadcast ------------------------------------------------
@@ -425,7 +469,8 @@ public class LauncherFragment extends Fragment {
             String msg = intent.getStringExtra(InstallerService.EXTRA_MESSAGE);
             String action = intent.getAction();
             if (InstallerService.BROADCAST_PROGRESS.equals(action)) {
-                appendLog(msg);
+                // Step lines (with percentages) are for the install dialog; the log keeps the details.
+                if (!intent.getBooleanExtra(InstallerService.EXTRA_STEP, false)) appendLog(msg);
             } else if (InstallerService.BROADCAST_DONE.equals(action)) {
                 appendLog(msg);
                 refreshInstances();
@@ -472,6 +517,7 @@ public class LauncherFragment extends Fragment {
             }
             tvLog.append(line + "\n");
             logLineCount++;
+            updateLogVisibility();
             scrollLog.post(() -> scrollLog.fullScroll(View.FOCUS_DOWN));
         });
     }
@@ -480,6 +526,17 @@ public class LauncherFragment extends Fragment {
         mainHandler.post(() -> {
             tvLog.setText("");
             logLineCount = 0;
+            updateLogVisibility();
         });
+    }
+
+    /** The log's header and box take room only while there is something in the log. */
+    private void updateLogVisibility() {
+        View root = getView();
+        if (root == null || tvLog == null) return;
+        int vis = tvLog.getText().length() > 0 ? View.VISIBLE : View.GONE;
+        View header = root.findViewById(R.id.ll_log_header);
+        if (header != null) header.setVisibility(vis);
+        scrollLog.setVisibility(vis);
     }
 }

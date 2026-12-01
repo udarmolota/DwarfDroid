@@ -113,9 +113,6 @@ public class LauncherActivity extends AppCompatActivity {
             } else if (id == R.id.action_icon_packs) {
                 navController.navigate(R.id.action_open_icon_packs);   // icon packs for the on-screen buttons
                 return true;
-            } else if (id == R.id.action_custom_driver) {
-                navController.navigate(R.id.action_open_custom_driver);   // device-global custom Vulkan driver import
-                return true;
             } else if (id == R.id.action_bug_report) {
                 navController.navigate(R.id.action_open_bug_report);   // by email or to a file, one screen
                 return true;
@@ -245,8 +242,7 @@ public class LauncherActivity extends AppCompatActivity {
         if (destinationId == R.id.install_content_fragment) return "mods";
         if (destinationId == R.id.mods_fragment)            return "mods";
         if (destinationId == R.id.transfer_fragment)        return "saves";
-        if (destinationId == R.id.settings_fragment
-                || destinationId == R.id.driver_fragment)   return "renderers";
+        if (destinationId == R.id.settings_fragment)        return "picture";
         return "quick-start";   // the main screen, app settings, and any screen added later
     }
 

@@ -48,6 +48,11 @@ public class InstallerService extends Service {
     public static final String BROADCAST_DONE     = "com.dwarfdroid.INSTALL_DONE";
     public static final String BROADCAST_ERROR    = "com.dwarfdroid.INSTALL_ERROR";
     public static final String EXTRA_MESSAGE      = "message";
+    /** On a progress broadcast: the step shown in the install dialog (localized), absent on
+     *  detail lines that only go to the log. */
+    public static final String EXTRA_STEP         = "step";
+    /** On a progress broadcast with a step: 0..100, or -1 while the step has no measure. */
+    public static final String EXTRA_PERCENT      = "percent";
     public static final String EXTRA_SUCCESS      = "success";
 
     private AppStorage storage;
@@ -134,6 +139,7 @@ public class InstallerService extends Service {
         // game binary somewhere. Otherwise we'd extract an unrelated archive and leave an orphaned
         // instance folder that the launcher silently hides (fails isInstalled()).
         broadcastProgress("Checking archive...");
+        broadcastStep(R.string.install_step_check, -1);
         if (!zipContainsEntry(zipFile, C.files.GAME_BIN)) {
             // A zip of the Windows version: say plainly that DwarfDroid runs the Linux version.
             if (zipContainsEntry(zipFile, "Dwarf Fortress.exe"))
@@ -143,6 +149,7 @@ public class InstallerService extends Service {
         }
         instanceDir.mkdirs();
         broadcastProgress("Extracting instance...");
+        broadcastStep(R.string.install_step_extract, 0);
         extractZip(zipFile, instanceDir);
 
         // Re-root: the game files may sit inside a wrapper folder (e.g. "game/dwarfort") at any
@@ -167,6 +174,7 @@ public class InstallerService extends Service {
 
         // A zip of the plain Steam folder lacks the x86_64 SDL2, SDL2_image and libpng12 the game
         // needs; add the launcher's copies. Archives that already carry them keep their own.
+        broadcastStep(R.string.install_step_libs, -1);
         DwarfFortressLibs.install(getApplicationContext(), instanceDir, this::broadcastProgress);
 
         // One-time load-time optimization: the GOG .dat archives are solid RARs that the game
@@ -204,6 +212,7 @@ public class InstallerService extends Service {
         }
 
         // A zip of the whole Steam folder carries sources, plugins and texts the game never uses.
+        broadcastStep(R.string.install_step_cleanup, -1);
         DwarfFortressCleanup.removeUnneeded(instanceDir, this::broadcastProgress);
 
         broadcastProgress("Instance installed.");
@@ -273,7 +282,29 @@ public class InstallerService extends Service {
 
     private void extractZip(File zipFile, File destDir) throws IOException {
         destDir.mkdirs();
-        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
+        // The share of the archive read so far is the extraction percentage (install dialog).
+        final long total = Math.max(1, zipFile.length());
+        final long[] done = {0};
+        final int[] shown = {0};
+        InputStream counting = new java.io.FilterInputStream(
+                new BufferedInputStream(new FileInputStream(zipFile), 1 << 16)) {
+            @Override public int read() throws IOException {
+                int b = super.read();
+                if (b >= 0) count(1);
+                return b;
+            }
+            @Override public int read(byte[] b, int off, int len) throws IOException {
+                int n = super.read(b, off, len);
+                if (n > 0) count(n);
+                return n;
+            }
+            private void count(int n) {
+                done[0] += n;
+                int pct = (int) (done[0] * 100 / total);
+                if (pct > shown[0]) { shown[0] = pct; broadcastStep(R.string.install_step_extract, pct); }
+            }
+        };
+        try (ZipInputStream zis = new ZipInputStream(counting)) {
             ZipEntry entry;
             byte[] buf = new byte[65536];
             while ((entry = zis.getNextEntry()) != null) {
@@ -368,6 +399,16 @@ public class InstallerService extends Service {
     // =========================================================================
     // BROADCASTS
     // =========================================================================
+
+    /** A step for the install dialog: localized text and a percentage (-1 = no measure). */
+    private void broadcastStep(int textRes, int percent) {
+        Intent i = new Intent(BROADCAST_PROGRESS);
+        i.setPackage(getPackageName());
+        i.putExtra(EXTRA_MESSAGE, getString(textRes));
+        i.putExtra(EXTRA_STEP, true);
+        i.putExtra(EXTRA_PERCENT, percent);
+        sendBroadcast(i);
+    }
 
     private void broadcastProgress(String msg) {
         Log.d(TAG, msg);
