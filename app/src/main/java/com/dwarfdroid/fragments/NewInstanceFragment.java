@@ -259,6 +259,9 @@ public class NewInstanceFragment extends Fragment {
                 InstallerService.startInstallInstance(
                         appCtx, cacheZip.getAbsolutePath(), instanceName);
             } catch (Exception e) {
+                // A copy that broke off is of no use: do not leave it in the cache.
+                //noinspection ResultOfMethodCallIgnored
+                new File(appCtx.getCacheDir(), "instance.zip").delete();
                 mainHandler.post(() -> {
                     hideProgress();
                     if (!isAdded() || getView() == null) return;

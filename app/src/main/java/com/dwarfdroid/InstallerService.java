@@ -86,7 +86,11 @@ public class InstallerService extends Service {
                     case TASK_INSTALL_INSTANCE: {
                         String zipPath      = intent.getStringExtra(EXTRA_ZIP_PATH);
                         String instanceName = intent.getStringExtra(EXTRA_INSTANCE_NAME);
-                        installInstance(zipPath, instanceName);
+                        try {
+                            installInstance(zipPath, instanceName);
+                        } finally {
+                            deleteCachedZip(zipPath);
+                        }
                         break;
                     }
                     case TASK_INSTALL_DEPS:
@@ -399,6 +403,24 @@ public class InstallerService extends Service {
     // =========================================================================
     // BROADCASTS
     // =========================================================================
+
+    /**
+     * The screens hand the installer a copy of the picked zip in the app's cache (cache/instance.zip,
+     * as big as the game, ~1.5 GB). It is needed only while installing: left there it doubled the
+     * app's size. Removed after every install, good or failed; a zip outside the cache (the player's
+     * own file) is never touched.
+     */
+    private void deleteCachedZip(String zipPath) {
+        if (zipPath == null) return;
+        try {
+            File zip = new File(zipPath).getCanonicalFile();
+            File cache = getCacheDir().getCanonicalFile();
+            if (zip.getPath().startsWith(cache.getPath() + File.separator) && zip.delete())
+                Log.i(TAG, "Removed the cached copy " + zip);
+        } catch (IOException e) {
+            Log.w(TAG, "Could not remove " + zipPath, e);
+        }
+    }
 
     /** A step for the install dialog: localized text and a percentage (-1 = no measure). */
     private void broadcastStep(int textRes, int percent) {
